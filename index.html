@@ -27,7 +27,8 @@ button{cursor:pointer;border:0;background:none}
 header{padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;background:var(--bg);flex:none}
 .bar{display:flex;gap:8px;align-items:center;max-width:620px;margin:0 auto}
 .seg{flex:1;display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;padding:9px 4px;border-radius:12px;font-weight:800;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.seg button{flex:1;padding:6px 2px;border-radius:12px;font-weight:800;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;line-height:1.15;min-width:0}
+.seg button b{font-size:18px;font-weight:400}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .seg .dot{position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:50%;background:#e0457b}
 .gear{width:42px;height:42px;border-radius:14px;background:var(--soft);font-size:19px}
@@ -39,8 +40,8 @@ header{padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;background:var(--bg
 .remind button{font-weight:800;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.08)}
 .remind button.go{background:var(--accent);color:var(--accent-ink)}
 #frames{flex:1;position:relative;min-height:0}
-#frames iframe,#panel{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
-#frames iframe.off,#panel.off{visibility:hidden;pointer-events:none}
+#frames iframe,#panel,#timer{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#frames iframe.off,#panel.off,#timer.off{visibility:hidden;pointer-events:none}
 #panel{overflow-y:auto;padding:8px 14px 40px}
 .wrap{max-width:560px;margin:0 auto}
 h2{font-size:18px;font-weight:900;margin:14px 2px 8px}
@@ -62,15 +63,48 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 a{color:var(--accent);font-weight:800}
 .log li{margin:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+#timer{overflow-y:auto;padding:8px 14px 40px}
+.modes{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
+.modes button{flex:1;padding:10px;border-radius:11px;font-weight:800;color:var(--muted)}
+.modes button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:12px;padding:9px 12px;font-weight:800;min-width:48px}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0}
+.field label{font-weight:800}
+.field label small{display:block;font-weight:700;color:var(--muted);font-size:12px}
+.field .ctl{display:flex;gap:6px;align-items:center}
+.field select{width:auto;min-width:120px}
+.num{display:flex;align-items:center;gap:4px}
+.num button{width:36px;height:36px;border-radius:10px;background:var(--soft);font-weight:900;font-size:18px}
+.num span{min-width:58px;text-align:center;font-weight:900}
+.play{width:36px;height:36px;border-radius:10px;background:var(--soft)}
+.summary{font-weight:700;color:var(--muted);font-size:13px;margin:4px 2px 12px}
+.big{display:block;width:100%;padding:16px;font-size:18px;border-radius:16px}
+.run{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.run .ph{font-weight:900;font-size:20px;margin:4px 0}
+.run .sub{color:var(--muted);font-weight:700;font-size:14px;min-height:20px}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:14px 0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(44px,15vw,64px);font-variant-numeric:tabular-nums}
+.ring .tm small{font-size:14px;color:var(--muted);font-weight:800}
+.run .btns{display:flex;gap:10px;width:100%;max-width:360px;margin-top:6px}
+.run .btns .btn{flex:1;padding:14px}
+.run .next{margin-top:14px;color:var(--muted);font-weight:700;font-size:14px}
+.pdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:320px;margin-top:4px}
+.pdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pdots i.d{background:var(--accent)}.pdots i.c{background:var(--accent);box-shadow:0 0 0 3px var(--soft);opacity:.6}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
     <div class="seg" role="tablist" id="seg">
-      <button data-tab="routine" role="tab">☀️ Routine</button>
-      <button data-tab="habits" role="tab">✅ Habits</button>
-      <button data-tab="house" role="tab">🧹 House</button>
+      <button data-tab="routine" role="tab"><b>☀️</b>Routine</button>
+      <button data-tab="habits" role="tab"><b>✅</b>Habits</button>
+      <button data-tab="house" role="tab"><b>🧹</b>House</button>
+      <button data-tab="timer" role="tab"><b>⏱️</b><span id="timerLbl">Timer</span></button>
     </div>
     <button class="gear" id="gear" aria-label="Calm Hunter settings">⚙</button>
   </div>
@@ -80,6 +114,7 @@ a{color:var(--accent);font-weight:800}
   <iframe id="f-routine" title="Routine Hunter" allow="screen-wake-lock; fullscreen; autoplay"></iframe>
   <iframe id="f-habits" title="Habit Hunter" class="off" allow="fullscreen"></iframe>
   <iframe id="f-house" title="Dust Hunter" class="off"></iframe>
+  <div id="timer" class="off"></div>
   <div id="panel" class="off"></div>
 </div>
 <div id="toast" hidden></div>
@@ -88,8 +123,8 @@ a{color:var(--accent);font-weight:800}
 /* Calm Hunter: one front door for Routine Hunter, Habit Hunter and Dust Hunter.
    The three apps live at their own addresses on the same site, so they share this app's storage and sign-ins.
    Nothing is copied or moved: each app keeps its own data exactly where it was. */
-const VER='0.1.1', KEY='calmhunter-v1', RKEY='routinehunter-v1';
-const APPS={routine:'../routine-hunter/',habits:'../habit-hunter/',house:'../dust-hunter/'};
+const VER='0.2.1', KEY='calmhunter-v1', RKEY='routinehunter-v1';
+const APPS={routine:'../Routine-Hunter/',habits:'../habit-hunter/',house:'../dust-hunter/'};
 const NAMES={routine:'Routine',habits:'Habits',house:'House'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,6 +234,7 @@ function load(t){const f=$('f-'+t);if(!f.src)f.src=APPS[t]}
 function show(t){
   const prev=D.tab;D.tab=t;panelOpen=false;save();
   for(const x of Object.keys(APPS)){load(x);$('f-'+x).classList.toggle('off',x!==t)}
+  $('timer').classList.toggle('off',t!=='timer');if(t==='timer')Timer.render();
   $('panel').classList.add('off');$('gear').classList.remove('on');
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   const rw=$('f-routine').contentWindow;
@@ -208,7 +244,7 @@ function show(t){
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
 $('gear').addEventListener('click',()=>{if(panelOpen)return show(D.tab);panelOpen=true;renderPanel();$('panel').classList.remove('off');$('gear').classList.add('on');
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('on'));try{$('f-routine').contentWindow.wake(false)}catch(e){}});
+  $('timer').classList.add('off');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('on'));try{$('f-routine').contentWindow.wake(false)}catch(e){}});
 
 /* ---------- settings panel ---------- */
 function renderPanel(){
@@ -249,6 +285,149 @@ $('panel').addEventListener('click',e=>{if(e.target.id==='reload')location.reloa
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
 function theme(){const rh=RH(),th=rh&&rh.settings&&rh.settings.theme||'lavender';document.documentElement.dataset.theme=th;
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
+
+/* ---------- Timer: meditation and pomodoro ---------- */
+const SOUNDS={none:'None',bowl:'Singing bowl',bell:'Temple bell',gong:'Gong',chime:'Chimes',wood:'Wood block',beep:'Soft beep'};
+let AC=null;
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(ac,t0,f,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.05)}
+/* All sounds are made on the device, so they work offline. */
+function play(name){
+  const ac=audio();if(!ac||!name||name==='none')return;const t=ac.currentTime+.05;
+  if(name==='bowl')[[220,1],[528,.5],[1188,.25],[2050,.1]].forEach(([f,v])=>tone(ac,t,f,6,.28*v));
+  else if(name==='bell')[[523,1],[1046,.4],[1410,.3],[2090,.15]].forEach(([f,v])=>tone(ac,t,f,3.5,.3*v));
+  else if(name==='gong')[[98,1],[147,.6],[196,.5],[311,.3],[415,.2]].forEach(([f,v])=>tone(ac,t,f,7,.4*v));
+  else if(name==='chime')[659,784,988].forEach((f,i)=>tone(ac,t+i*.18,f,1.8,.22));
+  else if(name==='wood'){tone(ac,t,880,.12,.5,'triangle');tone(ac,t,1320,.06,.2,'square')}
+  else if(name==='beep')tone(ac,t,880,.35,.25);
+}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const TDEF={mode:'med',
+  med:{mins:10,countIn:10,start:'bowl',mid:'chime',end:'bowl',habit:''},
+  pom:{work:25,short:5,long:15,repeats:4,cycles:2,countIn:0,workSound:'chime',breakSound:'bell',endSound:'gong',habit:''}};
+D.timer={mode:(D.timer&&D.timer.mode)||'med',med:{...TDEF.med,...(D.timer&&D.timer.med)},pom:{...TDEF.pom,...(D.timer&&D.timer.pom)}};
+const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${p2(m)}:${p2(x)}`:`${m}:${p2(x)}`};
+const dur=min=>min<60?`${min} min`:`${Math.floor(min/60)}h${min%60?` ${p2(min%60)}m`:''}`;
+const at=ms=>new Date(ms).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+
+const Timer={
+  run:D.timerRun||null, stopArm:0, lock:null,
+  phases(mode){
+    const c=D.timer[mode],ph=[];
+    if(+c.countIn>0)ph.push({k:'count',label:'Get ready',secs:+c.countIn});
+    if(mode==='med')ph.push({k:'med',label:'Meditation',secs:c.mins*60,sound:c.start});
+    else{const total=c.cycles*c.repeats;let n=0;
+      for(let cy=1;cy<=c.cycles;cy++)for(let r=1;r<=c.repeats;r++){n++;
+        ph.push({k:'work',label:'Work',secs:c.work*60,sound:c.workSound,sub:`Work ${r} of ${c.repeats} · Cycle ${cy} of ${c.cycles}`,n});
+        if(n<total)ph.push(r===c.repeats?{k:'long',label:'Long break',secs:c.long*60,sound:c.breakSound,sub:`Cycle ${cy} of ${c.cycles} done`}
+                                        :{k:'short',label:'Short break',secs:c.short*60,sound:c.breakSound,sub:`After work ${r} of ${c.repeats}`});
+      }}
+    return ph;
+  },
+  save(){D.timerRun=this.run;save()},
+  async wake(on){try{if(on&&!this.lock&&navigator.wakeLock&&document.visibilityState==='visible'){this.lock=await navigator.wakeLock.request('screen');this.lock.addEventListener('release',()=>this.lock=null)}
+    if(!on&&this.lock){await this.lock.release();this.lock=null}}catch(e){}},
+  start(){audio();const mode=D.timer.mode;this.run={mode,ph:this.phases(mode),i:-1,mid:false};this.enter(0,Date.now());this.render()},
+  /* Each phase ends exactly where the last one did, so the timer stays accurate even if the phone sleeps. */
+  enter(i,t0){
+    const r=this.run,p=r.ph[i];r.i=i;r.t0=t0;r.end=t0+p.secs*1000;r.mid=false;r.lastS=null;
+    if(Date.now()-t0<5000){play(p.sound);if(p.k!=='count')buzz(200)}
+    this.save();this.wake(true);
+  },
+  finish(){
+    const r=this.run,c=D.timer[r.mode];r.done=Date.now();r.i=r.ph.length;
+    play(r.mode==='med'?c.end:c.endSound);buzz([300,150,300]);
+    const mins=r.mode==='med'?c.mins:r.ph.filter(p=>p.k==='work').length*c.work;
+    r.ticked='';const hh=HH();if(c.habit&&hh){if(hh.tick(c.habit,dayKey(RH()),mins)){const h=hh.list().find(x=>x.id===c.habit);r.ticked=h?h.name:''}}
+    this.save();this.wake(false);this.render();
+  },
+  tick(){
+    const r=this.run;if(!r||r.done||r.paused)return this.label();
+    const now=Date.now();
+    while(r.i<r.ph.length&&now>=r.end){if(r.i+1<r.ph.length){const e=r.end;this.enter(r.i+1,e);this.render()}else return this.finish()}
+    const p=r.ph[r.i],left=r.end-now;
+    if(p.k==='count'){const s=Math.ceil(left/1000);if(s!==r.lastS){r.lastS=s;if(s<=3)play('wood')}}
+    if(p.k==='med'&&!r.mid&&left<=p.secs*500){r.mid=true;this.save();if(left>p.secs*500-5000)play(D.timer.med.mid)}
+    this.paint(left,p);this.label();
+  },
+  paint(left,p){
+    const t=$('tTime');if(!t)return;t.textContent=p.k==='count'?Math.ceil(left/1000):clock(left);
+    const c=$('tArc');if(c)c.style.strokeDashoffset=String(565.5*(1-left/(p.secs*1000)));
+  },
+  label(){const r=this.run,l=$('timerLbl');if(!l)return;
+    l.textContent=r&&!r.done&&D.tab!=='timer'&&r.ph[r.i]?(r.paused?'Paused':clock(r.end-Date.now())):'Timer'},
+  pause(){const r=this.run;r.left=r.end-Date.now();r.paused=true;this.save();this.wake(false);this.render()},
+  resume(){audio();const r=this.run;const d=Date.now()+r.left-r.end;r.end+=d;r.t0+=d;r.paused=false;delete r.left;this.save();this.wake(true);this.render()},
+  skip(){const r=this.run;r.paused=false;if(r.i+1<r.ph.length){this.enter(r.i+1,Date.now());this.render()}else this.finish()},
+  stop(){if(Date.now()-this.stopArm>3000){this.stopArm=Date.now();this.render();setTimeout(()=>this.render(),3100);return}
+    this.run=null;this.stopArm=0;this.save();this.wake(false);this.render()},
+  close(){this.run=null;this.save();this.render()},
+
+  /* ---------- screens ---------- */
+  render(){
+    const el=$('timer');if(!el)return;
+    el.innerHTML='<div class="wrap">'+(this.run?(this.run.done?this.doneView():this.runView()):this.setupView())+'</div>';
+    if(this.run&&!this.run.done&&this.run.ph[this.run.i]){const r=this.run;this.paint(r.paused?r.left:r.end-Date.now(),r.ph[r.i])}
+    this.label();
+  },
+  setupView(){
+    const m=D.timer.mode,c=D.timer[m],hh=HH(),list=hh?hh.list():[];
+    const num=(k,unit,step,min,max)=>`<div class="num"><button data-t="dec" data-k="${k}" data-s="${step}" data-min="${min}" aria-label="Less">−</button><span>${c[k]}${unit}</span><button data-t="inc" data-k="${k}" data-s="${step}" data-max="${max}" aria-label="More">+</button></div>`;
+    const snd=(k,lab,hint)=>`<div class="field"><label>${lab}${hint?`<small>${hint}</small>`:''}</label><div class="ctl"><select data-k="${k}">${Object.entries(SOUNDS).map(([v,n])=>`<option value="${v}"${c[k]===v?' selected':''}>${n}</option>`).join('')}</select><button class="play" data-t="hear" data-k="${k}" aria-label="Play ${lab}">▶</button></div></div>`;
+    const ci=`<div class="field"><label>Count in<small>Counts down before it starts</small></label><select data-k="countIn" data-n="1">${[0,3,5,10,15,20,30].map(v=>`<option value="${v}"${+c.countIn===v?' selected':''}>${v?v+' seconds':'Off'}</option>`).join('')}</select></div>`;
+    const hab=list.length?`<div class="field"><label>Tick a habit when finished</label><select data-k="habit"><option value="">Nothing</option>${list.map(h=>`<option value="${esc(h.id)}"${c.habit===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}</select></div>`:'';
+    let h=`<div class="modes"><button data-t="mode" data-m="med" class="${m==='med'?'on':''}">🧘 Meditation</button><button data-t="mode" data-m="pom" class="${m==='pom'?'on':''}">🍅 Pomodoro</button></div>`;
+    if(m==='med'){
+      h+=`<div class="card"><div class="field"><label>Length</label>${num('mins',' min',1,1,180)}</div>
+        <div class="chips" style="margin:2px 0 6px">${[5,10,15,20,30,45,60].map(v=>`<button class="chip${c.mins===v?' on':''}" data-t="set" data-k="mins" data-v="${v}">${v}</button>`).join('')}</div>
+        ${ci}${snd('start','Start sound')}${snd('mid','Middle sound','At the halfway point')}${snd('end','End sound')}${hab}</div>`;
+      const total=+c.countIn+c.mins*60;
+      h+=`<div class="summary">${dur(c.mins)}${+c.countIn?` after a ${c.countIn}-second count-in`:''} · ends about ${at(Date.now()+total*1000)}</div>`;
+    }else{
+      const ph=this.phases('pom'),work=ph.filter(p=>p.k==='work').length,secs=ph.reduce((a,p)=>a+p.secs,0);
+      h+=`<div class="card"><div class="field"><label>Work length</label>${num('work',' min',5,5,180)}</div>
+        <div class="field"><label>Short break</label>${num('short',' min',1,1,60)}</div>
+        <div class="field"><label>Long break</label>${num('long',' min',5,5,120)}</div>
+        <div class="field"><label>Work sessions<small>before a long break</small></label>${num('repeats','',1,1,12)}</div>
+        <div class="field"><label>Cycles<small>in total</small></label>${num('cycles','',1,1,12)}</div>
+        ${ci}${snd('workSound','Work starts')}${snd('breakSound','Break starts')}${snd('endSound','All finished')}${hab}</div>`;
+      h+=`<div class="summary">${work} work sessions (${dur(work*c.work)} of work) · ${dur(Math.round(secs/60))} in total · ends about ${at(Date.now()+secs*1000)}. No break after the last session.</div>`;
+    }
+    return h+`<button class="btn big" data-t="start">Start</button>`;
+  },
+  runView(){
+    const r=this.run,p=r.ph[r.i],nx=r.ph[r.i+1],pom=r.mode==='pom';
+    const works=r.ph.filter(x=>x.k==='work');
+    const dots=pom?`<div class="pdots">${works.map(w=>`<i class="${r.ph.indexOf(w)<r.i?'d':r.ph.indexOf(w)===r.i?'c':''}"></i>`).join('')}</div>`:'';
+    const sub=p.k==='count'?(pom?'Work starts soon':'Settle in'):p.k==='med'?`${dur(D.timer.med.mins)}${r.mid?' · past halfway':''}`:p.sub||'';
+    return `<div class="run"><div class="ph">${p.k==='count'?'Get ready':esc(p.label)}${r.paused?' · paused':''}</div><div class="sub">${esc(sub)}</div>${dots}
+      <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="tArc" cx="100" cy="100" r="90" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
+      <div class="tm"><span id="tTime"></span><small>${p.k==='count'?'':'of '+clock(p.secs*1000)}</small></div></div>
+      <div class="btns">${r.paused?'<button class="btn" data-t="resume">▶ Resume</button>':'<button class="btn" data-t="pause">❚❚ Pause</button>'}
+      ${pom?'<button class="btn ghost" data-t="skip">Skip ⏭</button>':''}
+      <button class="btn ghost" data-t="stop">${Date.now()-this.stopArm<3000?'Tap to confirm':'■ Stop'}</button></div>
+      <div class="next">${nx?`Next: ${esc(nx.label)} · ${dur(Math.round(nx.secs/60))}`:'Last one'}</div></div>`;
+  },
+  doneView(){
+    const r=this.run,c=D.timer[r.mode];
+    const what=r.mode==='med'?`${dur(c.mins)} of meditation`:`${r.ph.filter(p=>p.k==='work').length} work sessions`;
+    return `<div class="run" style="padding-top:40px"><div style="font-size:64px">${r.mode==='med'?'🧘':'🍅'}</div><div class="ph">Finished</div><div class="sub">${what} · ${at(r.done)}</div>
+      ${r.ticked?`<div class="sub" style="margin-top:6px">✓ Ticked “${esc(r.ticked)}” in Habits</div>`:''}
+      <div class="btns" style="margin-top:24px"><button class="btn" data-t="again">Go again</button><button class="btn ghost" data-t="close">Done</button></div></div>`;
+  }
+};
+$('timer').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;const T=Timer,t=b.dataset.t,c=D.timer[D.timer.mode],k=b.dataset.k;
+  if(t==='mode'){D.timer.mode=b.dataset.m;save();T.render()}
+  else if(t==='dec'||t==='inc'){const s=+b.dataset.s,v=c[k]+(t==='inc'?s:-s);c[k]=t==='inc'?Math.min(+b.dataset.max,v):Math.max(+b.dataset.min,v);save();T.render()}
+  else if(t==='set'){c[k]=+b.dataset.v;save();T.render()}
+  else if(t==='hear')play(c[k]);
+  else if(t==='again'){T.run=null;T.start()}
+  else if(T[t])T[t]();
+});
+$('timer').addEventListener('change',e=>{const s=e.target,k=s.dataset.k;if(!k)return;const c=D.timer[D.timer.mode];c[k]=s.dataset.n?+s.value:s.value;save();Timer.render();if(SOUNDS[s.value]&&s.value!=='none')play(s.value)});
+setInterval(()=>Timer.tick(),250);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Timer.run&&!Timer.run.done&&!Timer.run.paused)Timer.wake(true)});
 
 /* Open where the current reminder points, otherwise where you left off. */
 (function start(){
