@@ -95,6 +95,13 @@ a{color:var(--accent);font-weight:800}
 .pdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:320px;margin-top:4px}
 .pdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .pdots i.d{background:var(--accent)}.pdots i.c{background:var(--accent);box-shadow:0 0 0 3px var(--soft);opacity:.6}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.look{text-align:left;padding:12px;border:2px solid transparent;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.look.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.look b{font-size:15px}.look small{font-size:12px;font-weight:700;line-height:1.25}
+.look .sw{display:flex;gap:4px;margin-bottom:6px;font-size:18px}
+.look .sw i{width:22px;height:22px;border-radius:50%;border:1px solid transparent}
+.look.own{background:var(--soft);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -123,7 +130,7 @@ a{color:var(--accent);font-weight:800}
 /* Calm Hunter: one front door for Routine Hunter, Habit Hunter and Dust Hunter.
    The three apps live at their own addresses on the same site, so they share this app's storage and sign-ins.
    Nothing is copied or moved: each app keeps its own data exactly where it was. */
-const VER='0.2.1', KEY='calmhunter-v1', RKEY='routinehunter-v1';
+const VER='0.3.0', KEY='calmhunter-v1', RKEY='routinehunter-v1';
 const APPS={routine:'../Routine-Hunter/',habits:'../habit-hunter/',house:'../dust-hunter/'};
 const NAMES={routine:'Routine',habits:'Habits',house:'House'};
 const $=id=>document.getElementById(id);
@@ -250,7 +257,7 @@ $('gear').addEventListener('click',()=>{if(panelOpen)return show(D.tab);panelOpe
 function renderPanel(){
   const rh=RH(),hh=HH(),list=hh?hh.list():[];
   const opt=(v,sel,label)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(label)}</option>`;
-  let h='<div class="wrap"><h2>⏰ Reminders</h2><div class="card">';
+  let h='<div class="wrap"><h2>🎨 Look</h2><p class="muted small" style="margin:0 2px 8px">One look for every section. Each app keeps its own theme when you open it on its own.</p>'+looksHTML()+'<h2>⏰ Reminders</h2><div class="card">';
   h+=D.reminders.map((r,i)=>`<div class="rem-row"><input type="checkbox" data-r="${i}" data-f="on" ${r.on?'checked':''} aria-label="Reminder on"><input type="time" data-r="${i}" data-f="time" value="${esc(r.time)}"><select data-r="${i}" data-f="go">${['routine','habits','house'].map(t=>opt(t,r.go,'Open '+NAMES[t])).join('')}</select><div class="wide"><input type="text" data-r="${i}" data-f="text" value="${esc(r.text)}" aria-label="Reminder text"></div></div>`).join('');
   h+=`<p class="muted small">Each reminder shows as a banner from its time until the next one, and clears itself once the routine is finished or every habit due today is ticked. Your phone's alarms do the ringing; the app can't ring while it's closed.</p></div>`;
 
@@ -279,11 +286,11 @@ $('panel').addEventListener('change',e=>{
   if(t.dataset.sl!=null){if(t.value)D.links[t.dataset.sl]=t.value;else delete D.links[t.dataset.sl];save();reconcile();renderPanel()}
   if(t.dataset.rl!=null){if(t.value)D.routineLinks[t.dataset.rl]=t.value;else delete D.routineLinks[t.dataset.rl];save();reconcile()}
 });
-$('panel').addEventListener('click',e=>{if(e.target.id==='reload')location.reload()});
+$('panel').addEventListener('click',e=>{if(e.target.id==='reload')location.reload();const l=e.target.closest('[data-look]');if(l){D.look=l.dataset.look;save();theme();applyLook();renderPanel()}});
 
 /* ---------- bits ---------- */
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
-function theme(){const rh=RH(),th=rh&&rh.settings&&rh.settings.theme||'lavender';document.documentElement.dataset.theme=th;
+function theme(){if(LOOKS[D.look])return applyLook();const rh=RH(),th=rh&&rh.settings&&rh.settings.theme||'lavender';document.documentElement.dataset.theme=th;
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
 
 /* ---------- Timer: meditation and pomodoro ---------- */
@@ -429,6 +436,64 @@ $('timer').addEventListener('change',e=>{const s=e.target,k=s.dataset.k;if(!k)re
 setInterval(()=>Timer.tick(),250);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Timer.run&&!Timer.run.done&&!Timer.run.paused)Timer.wake(true)});
 
+/* ---------- Looks: one theme across all sections ----------
+   Calm Hunter writes the chosen colours straight into each app while it's shown here.
+   Opened on their own, the apps keep their own themes (so Dust Hunter looks the same for everyone else). */
+const LOOKS={
+  calm:      {n:'Calm',       f:'Soft and steady',         dark:0,font:'round',r:18,bg:'#EFF5F3',card:'#FFFFFF',line:'#D6E5E0',text:'#2E3F3B',muted:'#61746F',accent:'#3F8F7E',ink:'#FFFFFF',soft:'#D9EDE6',soft2:'#DCE9F3',hl:'#F6E3D8',hls:'#B5553A'},
+  carefree:  {n:'Carefree',   f:'Light, sunny, easy',      dark:0,font:'round',r:22,bg:'#FFF7E8',card:'#FFFFFF',line:'#F4E1BE',text:'#3D2E14',muted:'#7A6440',accent:'#E07A1F',ink:'#FFFFFF',soft:'#FFE7BF',soft2:'#DFF1F7',hl:'#FFD9D0',hls:'#C2412D'},
+  energised: {n:'Energised',  f:'Bold and bright',         dark:0,font:'round',r:16,bg:'#FFF3F1',card:'#FFFFFF',line:'#F6D5CF',text:'#33181A',muted:'#7A5257',accent:'#E2384A',ink:'#FFFFFF',soft:'#FFDCD8',soft2:'#FFE9C7',hl:'#FFE1EC',hls:'#B0174F'},
+  dreamy:    {n:'Dreamy',     f:'Gentle lavender',         dark:0,font:'round',r:20,bg:'#F4F1FB',card:'#FFFFFF',line:'#E4DEF3',text:'#2A2340',muted:'#6F6890',accent:'#7C5CD6',ink:'#FFFFFF',soft:'#ECE6FA',soft2:'#D5E7F8',hl:'#FADDE8',hls:'#B8487A'},
+  serious:   {n:'Serious',    f:'Clear, no fuss, business',dark:0,font:'clean',r:10,bg:'#F2F4F7',card:'#FFFFFF',line:'#D9DEE5',text:'#17212B',muted:'#52606D',accent:'#1E3A5F',ink:'#FFFFFF',soft:'#E1E8F0',soft2:'#E6EBF1',hl:'#F3DEDC',hls:'#A32D22'},
+  minimalist:{n:'Minimalist', f:'Black, white, nothing extra',dark:0,font:'clean',r:6,bg:'#FAFAFA',card:'#FFFFFF',line:'#E4E4E4',text:'#111111',muted:'#6B6B6B',accent:'#111111',ink:'#FFFFFF',soft:'#EFEFEF',soft2:'#F3F3F3',hl:'#ECECEC',hls:'#111111'},
+  cosy:      {n:'Cosy',       f:'Warm lamp-light evening', dark:1,font:'round',r:20,bg:'#211A15',card:'#2D241D',line:'#44372C',text:'#F3E8DC',muted:'#BCA894',accent:'#E3A158',ink:'#211A15',soft:'#3E3126',soft2:'#33302A',hl:'#4A2E2A',hls:'#F09A84'},
+  focused:   {n:'Focused',    f:'Deep blue, quiet, night', dark:1,font:'clean',r:12,bg:'#0F1420',card:'#182031',line:'#283349',text:'#E6ECF7',muted:'#98A4BD',accent:'#7AA2FF',ink:'#0F1420',soft:'#222D45',soft2:'#1F2B3D',hl:'#3A2440',hls:'#F29AC4'}
+};
+const HUES_LIGHT='--h0:#DCCFF3;--e0:#8A6FCB;--h1:#D5E7F8;--e1:#4F86BE;--h2:#FADDE8;--e2:#CC5F8C;--h3:#D3EFE3;--e3:#3E9673;--h4:#FBE8C8;--e4:#B9832B;--h5:#E3E0EA;--e5:#7A7390;--h6:#F9D6CF;--e6:#D2634E;--h7:#CDECEE;--e7:#2F9AA3;--h8:#E4EDBE;--e8:#84972B;--h9:#D4D8F7;--e9:#5A67C9';
+const HUES_DARK='--h0:#4A3D6B;--e0:#B9A2EE;--h1:#2F4560;--e1:#8DBBEA;--h2:#5A3045;--e2:#F19CC0;--h3:#27493C;--e3:#7FD0AE;--h4:#54442A;--e4:#E5BA70;--h5:#403B4D;--e5:#B4ADC6;--h6:#5C3329;--e6:#F0A08E;--h7:#1F4A4E;--e7:#6FD0D8;--h8:#434C1F;--e8:#C5D86A;--h9:#333A68;--e9:#9AA5F0';
+const FONTS={round:'"Nunito","Segoe UI",system-ui,sans-serif',clean:'system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'};
+const imp=s=>s.split(';').filter(Boolean).map(x=>x+' !important').join(';');
+function lookCSS(app,t){
+  const font=FONTS[t.font],heat=[12,30,50,72,100].map((p,i)=>`--heat${i}:color-mix(in srgb,${t.accent} ${p}%,${t.card})`).join(';');
+  let vars;
+  if(app==='routine')vars=`--bg:${t.bg};--card:${t.card};--ink:${t.text};--muted:${t.muted};--accent:${t.accent};--accent-ink:${t.ink};--line:${t.line};--soft:${t.soft}`;
+  else if(app==='habits')vars=`--bg:${t.bg};--card:${t.card};--line:${t.line};--text:${t.text};--muted:${t.muted};--purple:${t.soft};--purple-strong:${t.accent};--blue:${t.soft2};--pink:${t.hl};--pink-strong:${t.hls};--on-strong:${t.ink};${heat};${t.dark?HUES_DARK:HUES_LIGHT};--font:${font}`;
+  else vars=`--bg:${t.bg};--card:${t.card};--line:${t.line};--text:${t.text};--muted:${t.muted};--acc:${t.soft};--acc-strong:${t.accent};--blue:${t.soft2};--pink:${t.hl};--pink-strong:${t.hls};--on-strong:${t.ink};--warn:${t.hls};${t.dark?HUES_DARK:HUES_LIGHT};--font:${font}`;
+  const small=Math.max(4,Math.round(t.r*.6));
+  return `:root,:root[data-theme],:root[data-skin]{${imp(vars+';color-scheme:'+(t.dark?'dark':'light'))}}
+body{background:var(--bg) !important;font-family:${font} !important}
+button,input,select,textarea{font-family:${font} !important}
+nav{border-top-color:var(--line) !important}
+.card,.panel,.tile{border-radius:${t.r}px !important}
+.btn,.chip,.tick,input,select,textarea{border-radius:${small}px !important}
+[data-skin] .progress div{background:var(--purple-strong) !important}`;
+}
+function frameLook(app){
+  try{const doc=$('f-'+app).contentDocument;if(!doc||!doc.head)return;
+    let st=doc.getElementById('calm-look');const t=LOOKS[D.look];
+    if(!t){st&&st.remove();return}
+    if(!st){st=doc.createElement('style');st.id='calm-look'}
+    st.textContent=lookCSS(app,t);doc.head.appendChild(st);
+  }catch(e){}
+}
+function applyLook(){
+  const t=LOOKS[D.look],r=document.documentElement;
+  const set={'--bg':'bg','--card':'card','--ink':'text','--muted':'muted','--accent':'accent','--accent-ink':'ink','--line':'line','--soft':'soft','--warn':'hl','--warn-ink':'text'};
+  for(const[k,v]of Object.entries(set))t?r.style.setProperty(k,t[v]):r.style.removeProperty(k);
+  r.style.fontFamily=t?FONTS[t.font]:'';document.body.style.fontFamily=t?FONTS[t.font]:'';
+  r.style.colorScheme=t?(t.dark?'dark':'light'):'';
+  document.querySelector('meta[name=theme-color]').content=t?t.bg:getComputedStyle(r).getPropertyValue('--bg').trim();
+  for(const a of Object.keys(APPS))frameLook(a);
+}
+for(const a of Object.keys(APPS))$('f-'+a).addEventListener('load',()=>frameLook(a));
+if(D.look===undefined)D.look='calm';
+function looksHTML(){
+  const tile=(id,t)=>`<button class="look${D.look===id?' on':''}" data-look="${id}" style="background:${t.bg};color:${t.text};font-family:${FONTS[t.font]};border-radius:${Math.min(t.r,16)}px">
+    <span class="sw"><i style="background:${t.card};border-color:${t.line}"></i><i style="background:${t.soft}"></i><i style="background:${t.accent}"></i></span>
+    <b>${t.n}</b><small style="color:${t.muted}">${t.f}</small></button>`;
+  return `<div class="looks">${Object.entries(LOOKS).map(([id,t])=>tile(id,t)).join('')}
+    <button class="look own${!LOOKS[D.look]?' on':''}" data-look="own"><span class="sw">🎨</span><b>Each app's own</b><small>Use the theme set inside each app</small></button></div>`;
+}
 /* Open where the current reminder points, otherwise where you left off. */
 (function start(){
   theme();
