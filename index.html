@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day Hunter</title>
+<meta name="description" content="Routines, habits and house jobs in one place.">
+<meta name="theme-color" content="#f4f1fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Nunito;src:url(nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-900-normal.woff2) format('woff2');font-weight:900;font-display:swap}
+:root{--bg:#f4f1fb;--card:#fff;--ink:#2a2340;--muted:#6f6890;--accent:#7c5cd6;--accent-ink:#fff;--line:#e4def3;--soft:#ece6fa;--warn:#fff3d6;--warn-ink:#6b4a00}
+[data-theme=midnight]{--bg:#0f1220;--card:#1a1f33;--ink:#e9ecf8;--muted:#9aa2c4;--accent:#8fa8ff;--accent-ink:#0f1220;--line:#2a3150;--soft:#232a45;--warn:#3a3214;--warn-ink:#ffe28a}
+[data-theme=business]{--bg:#f3f5f7;--card:#fff;--ink:#1d2733;--muted:#5d6b7a;--accent:#1f5f8b;--accent-ink:#fff;--line:#dde3e9;--soft:#e6edf3}
+[data-theme=sunny]{--bg:#fff8ec;--card:#fff;--ink:#3a2a12;--muted:#8a7350;--accent:#d97a00;--accent-ink:#fff;--line:#f3e3c6;--soft:#fdefd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;background:var(--bg);flex:none}
+.bar{display:flex;gap:8px;align-items:center;max-width:620px;margin:0 auto}
+.seg{flex:1;display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:12px;font-weight:800;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg .dot{position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:50%;background:#e0457b}
+.gear{width:42px;height:42px;border-radius:14px;background:var(--soft);font-size:19px}
+.gear.on{background:var(--accent);color:var(--accent-ink)}
+#banner{max-width:620px;margin:8px auto 0}
+.remind{display:flex;align-items:center;gap:10px;background:var(--warn);color:var(--warn-ink);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px}
+.remind .t{flex:1;line-height:1.25}
+.remind .t small{display:block;font-weight:700;opacity:.8}
+.remind button{font-weight:800;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.08)}
+.remind button.go{background:var(--accent);color:var(--accent-ink)}
+#frames{flex:1;position:relative;min-height:0}
+#frames iframe,#panel{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#frames iframe.off,#panel.off{visibility:hidden;pointer-events:none}
+#panel{overflow-y:auto;padding:8px 14px 40px}
+.wrap{max-width:560px;margin:0 auto}
+h2{font-size:18px;font-weight:900;margin:14px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.row{display:flex;align-items:center;gap:8px}
+.rem-row{display:grid;grid-template-columns:auto 92px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rem-row:first-of-type{border-top:0}
+.rem-row .wide{grid-column:2 / 4;display:flex;gap:8px}
+input[type=time],input[type=text],select{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.step{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.step .e{font-size:20px;text-align:center}
+.step select{grid-column:2}
+.step .nm{font-weight:700}
+.rt{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;margin-bottom:6px}
+.btn{background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:10px 14px;font-weight:800}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+a{color:var(--accent);font-weight:800}
+.log li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="seg" role="tablist" id="seg">
+      <button data-tab="routine" role="tab">☀️ Routine</button>
+      <button data-tab="habits" role="tab">✅ Habits</button>
+      <button data-tab="house" role="tab">🧹 House</button>
+    </div>
+    <button class="gear" id="gear" aria-label="Day Hunter settings">⚙</button>
+  </div>
+  <div id="banner"></div>
+</header>
+<div id="frames">
+  <iframe id="f-routine" title="Routine Hunter" allow="screen-wake-lock; fullscreen; autoplay"></iframe>
+  <iframe id="f-habits" title="Habit Hunter" class="off" allow="fullscreen"></iframe>
+  <iframe id="f-house" title="Dust Hunter" class="off"></iframe>
+  <div id="panel" class="off"></div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+/* Day Hunter: one front door for Routine Hunter, Habit Hunter and Dust Hunter.
+   The three apps live at their own addresses on the same site, so they share this app's storage and sign-ins.
+   Nothing is copied or moved: each app keeps its own data exactly where it was. */
+const VER='0.1.0', KEY='dayhunter-v1', RKEY='routinehunter-v1';
+const APPS={routine:'../routine-hunter/',habits:'../habit-hunter/',house:'../dust-hunter/'};
+const NAMES={routine:'Routine',habits:'Habits',house:'House'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const tmin=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+m};
+
+/* ---------- this app's own settings ---------- */
+const DEFAULT_REM=[
+  {id:'am',on:true,time:'06:05',text:'Morning routine time',go:'routine'},
+  {id:'pm',on:true,time:'19:00',text:'Evening routine time',go:'routine'},
+  {id:'hb',on:true,time:'21:30',text:'Have you updated habits?',go:'habits'}];
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
+D=Object.assign({tab:'routine',reminders:DEFAULT_REM,links:{},routineLinks:{},auto:{},dismissed:{},log:[]},D||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+/* ---------- reading Routine Hunter's data (read only) ---------- */
+function RH(){try{return JSON.parse(localStorage.getItem(RKEY))}catch(e){return null}}
+const dayStart=rh=>(rh&&rh.settings&&+rh.settings.dayStart)||3;
+const dayKey=rh=>fmtD(new Date(Date.now()-dayStart(rh)*36e5));
+const nowMin=rh=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(d.getHours()<dayStart(rh))m+=1440;return m};
+const wd=k=>new Date(k+'T12:00:00').getDay();
+const inPause=(r,k)=>(r.pauses||[]).some(([s,e])=>s<=k&&(e==null||k<=e));
+const isSched=(r,k)=>r.days.includes(wd(k))&&k>=r.created&&!inPause(r,k)&&r.steps.length>0;
+
+/* ---------- Habit Hunter bridge ---------- */
+const HH=()=>{try{const w=$('f-habits').contentWindow;return w&&w.HH&&w.HH.ready()?w.HH:null}catch(e){return null}};
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function autoMatch(name,list){
+  const n=norm(name);if(!n)return null;
+  let m=list.find(h=>norm(h.name)===n);if(m)return m;
+  /* Otherwise every word of the habit appears in the step ("Drink water" ↔ "Drink a glass of water"). */
+  const STOP=new Set(['a','an','the','of','my','to','and','for','on','in','at','with','some']);
+  const words=s=>norm(s).split(' ').filter(w=>w&&!STOP.has(w));
+  const sw=new Set(words(name));
+  return list.find(h=>{const hw=words(h.name);return hw.length&&hw.every(w=>sw.has(w))})||null;
+}
+/* A step's habit: an explicit choice wins; otherwise the habit with the same name. */
+function habitFor(step,list){
+  const v=D.links[step.id];
+  if(v==='none')return null;
+  if(v)return list.find(h=>h.id===v)||null;
+  return autoMatch(step.name,list);
+}
+
+/* Every finished routine step ticks its linked habit; undoing the step takes the tick back off. */
+function reconcile(){
+  const hh=HH(),rh=RH();if(!hh||!rh||!rh.routines)return;
+  const list=hh.list(),today=dayKey(rh),days=[today,fmtD(new Date(new Date(today+'T12:00:00').getTime()-864e5))];
+  const want={};
+  for(const k of days)for(const r of rh.routines){
+    const lg=rh.logs&&rh.logs[k]&&rh.logs[k][r.id];if(!lg)continue;
+    for(const sid of lg.order||[]){
+      const e=lg.steps[sid];if(!e||e.s!=='d')continue;
+      const st=r.steps.find(s=>s.id===sid);if(!st)continue;
+      const h=habitFor(st,list);if(h)want[`${k}|${h.id}|${sid}`]={hid:h.id,day:k,mins:+st.mins||0,name:h.name};
+    }
+    const rl=D.routineLinks[r.id];
+    if(lg.end&&rl){const h=list.find(x=>x.id===rl);if(h)want[`${k}|${h.id}|R${r.id}`]={hid:h.id,day:k,mins:0,name:h.name}}
+  }
+  let changed=false;const added=[];
+  for(const[key,w]of Object.entries(want))if(!(key in D.auto)){
+    const what=hh.tick(w.hid,w.day,w.mins);
+    D.auto[key]={hid:w.hid,day:w.day,what,name:w.name};changed=true;
+    if(what){added.push(w.name);D.log.unshift({at:Date.now(),name:w.name,day:w.day});D.log=D.log.slice(0,30)}
+  }
+  for(const[key,a]of Object.entries(D.auto)){
+    if(want[key])continue;
+    if(days.includes(a.day)){if(a.what)hh.untick(a.hid,a.day,a.what)}
+    delete D.auto[key];changed=true;
+  }
+  if(changed){save();if(added.length)toast('✓ Ticked in Habits: '+added.join(', '));renderBanner()}
+}
+
+/* ---------- reminders ---------- */
+function activeReminder(){
+  const rh=RH(),now=nowMin(rh),k=dayKey(rh);
+  const rs=D.reminders.filter(r=>r.on&&r.time).map(r=>({...r,m:tmin(r.time)<dayStart(rh)*60?tmin(r.time)+1440:tmin(r.time)})).sort((a,b)=>a.m-b.m);
+  let r=null;for(const x of rs)if(x.m<=now)r=x;
+  if(!r||(D.dismissed[k]||[]).includes(r.id))return null;
+  let sub='';
+  if(r.go==='routine'&&rh&&rh.routines){
+    const open=rh.routines.filter(x=>isSched(x,k)&&!(x.pauses||[]).some(p=>p[1]==null)&&tmin(x.time||'00:00')<=now+90).filter(x=>{const lg=rh.logs&&rh.logs[k]&&rh.logs[k][x.id];return!(lg&&lg.end)});
+    if(!open.length)return null;
+    const x=open[open.length-1],lg=rh.logs&&rh.logs[k]&&rh.logs[k][x.id];
+    const n=lg?Object.keys(lg.steps).length:0;
+    sub=`${x.emoji||''} ${x.name}: ${n?`${n} of ${(lg.order||x.steps).length} steps`:'not started'}`;
+  }
+  if(r.go==='habits'){const hh=HH();if(hh){const s=hh.summary(k);if(s.due&&!s.open)return null;sub=s.open?`${s.open} still to tick today`:''}}
+  return{...r,sub,k};
+}
+function renderBanner(){
+  const r=activeReminder();
+  $('banner').innerHTML=r?`<div class="remind" role="status"><span>⏰</span><div class="t">${esc(r.text)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</div>${D.tab!==r.go?`<button class="go" data-go="${r.go}">Open</button>`:''}<button data-dismiss="${r.id}" aria-label="Dismiss for today">✕</button></div>`:'';
+  for(const t of ['routine','habits','house']){const b=document.querySelector(`[data-tab=${t}]`);const on=r&&r.go===t&&D.tab!==t;if(on&&!b.querySelector('.dot'))b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!on)b.querySelector('.dot')?.remove()}
+}
+$('banner').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'),d=e.target.closest('[data-dismiss]');
+  if(g)show(g.dataset.go);
+  if(d){const k=dayKey(RH());D.dismissed={[k]:[...(D.dismissed[k]||[]),d.dataset.dismiss]};save();renderBanner()}
+});
+
+/* ---------- switching sections ---------- */
+let panelOpen=false;
+function load(t){const f=$('f-'+t);if(!f.src)f.src=APPS[t]}
+function show(t){
+  const prev=D.tab;D.tab=t;panelOpen=false;save();
+  for(const x of Object.keys(APPS)){load(x);$('f-'+x).classList.toggle('off',x!==t)}
+  $('panel').classList.add('off');$('gear').classList.remove('on');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const rw=$('f-routine').contentWindow;
+  try{if(t!=='routine'&&rw.wake)rw.wake(false);if(t==='routine'&&prev!=='routine'&&rw.render)rw.render()}catch(e){}
+  try{const w=$('f-'+t).contentWindow;if(t!=='routine'&&w.render)w.render(true)}catch(e){}
+  renderBanner();
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+$('gear').addEventListener('click',()=>{if(panelOpen)return show(D.tab);panelOpen=true;renderPanel();$('panel').classList.remove('off');$('gear').classList.add('on');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('on'));try{$('f-routine').contentWindow.wake(false)}catch(e){}});
+
+/* ---------- settings panel ---------- */
+function renderPanel(){
+  const rh=RH(),hh=HH(),list=hh?hh.list():[];
+  const opt=(v,sel,label)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(label)}</option>`;
+  let h='<div class="wrap"><h2>⏰ Reminders</h2><div class="card">';
+  h+=D.reminders.map((r,i)=>`<div class="rem-row"><input type="checkbox" data-r="${i}" data-f="on" ${r.on?'checked':''} aria-label="Reminder on"><input type="time" data-r="${i}" data-f="time" value="${esc(r.time)}"><select data-r="${i}" data-f="go">${['routine','habits','house'].map(t=>opt(t,r.go,'Open '+NAMES[t])).join('')}</select><div class="wide"><input type="text" data-r="${i}" data-f="text" value="${esc(r.text)}" aria-label="Reminder text"></div></div>`).join('');
+  h+=`<p class="muted small">Each reminder shows as a banner from its time until the next one, and clears itself once the routine is finished or every habit due today is ticked. Your phone's alarms do the ringing; the app can't ring while it's closed.</p></div>`;
+
+  h+='<h2>🔗 Routine → Habits</h2>';
+  if(!hh)h+=`<div class="card muted">Open the Habits tab and sign in to Habit Hunter to link steps to habits.</div>`;
+  else if(!rh||!rh.routines||!rh.routines.length)h+=`<div class="card muted">No routines yet. Add them on the Routine tab.</div>`;
+  else{
+    h+=`<p class="muted small" style="margin:0 2px 8px">When you tap Done on a step, its habit is ticked for that day. Undo the step and the tick comes off. "Auto" uses the habit with the same name.</p>`;
+    for(const r of rh.routines){
+      h+=`<div class="card"><div class="rt"><span>${esc(r.emoji||'')}</span>${esc(r.name)} <span class="muted small" style="font-weight:700">${esc(r.time||'')}</span></div>`;
+      h+=`<div class="step"><span class="e">🏁</span><span class="nm">Whole routine finished</span><select data-rl="${esc(r.id)}">${opt('',D.routineLinks[r.id]||'','Nothing')}${list.map(x=>opt(x.id,D.routineLinks[r.id]||'',x.name)).join('')}</select></div>`;
+      for(const s of r.steps){
+        const v=D.links[s.id]||'',am=autoMatch(s.name,list);
+        h+=`<div class="step"><span class="e">${esc(s.emoji||'•')}</span><span class="nm">${esc(s.name)}</span><select data-sl="${esc(s.id)}">${opt('',v,am?`Auto → ${am.name}`:'Auto (no habit with this name)')}${opt('none',v,'Don’t tick a habit')}${list.map(x=>opt(x.id,v,x.name)).join('')}</select></div>`;
+      }
+      h+='</div>';
+    }
+  }
+  if(D.log.length)h+=`<h2>✓ Recent automatic ticks</h2><div class="card"><ul class="log small">${D.log.slice(0,10).map(l=>`<li><b>${esc(l.name)}</b> <span class="muted">for ${esc(l.day)} · ${new Date(l.at).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</span></li>`).join('')}</ul></div>`;
+  h+=`<h2>ℹ️ About</h2><div class="card small">Day Hunter ${VER}. Each section is the full app, with its data where it has always been. Open one on its own: <a href="${APPS.routine}" target="_blank">Routine</a> · <a href="${APPS.habits}" target="_blank">Habits</a> · <a href="${APPS.house}" target="_blank">House</a>.<br><br><button class="btn ghost" id="reload">Reload all sections</button></div></div>`;
+  $('panel').innerHTML=h;
+}
+$('panel').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.r!=null){const r=D.reminders[+t.dataset.r];r[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;save();renderBanner()}
+  if(t.dataset.sl!=null){if(t.value)D.links[t.dataset.sl]=t.value;else delete D.links[t.dataset.sl];save();reconcile();renderPanel()}
+  if(t.dataset.rl!=null){if(t.value)D.routineLinks[t.dataset.rl]=t.value;else delete D.routineLinks[t.dataset.rl];save();reconcile()}
+});
+$('panel').addEventListener('click',e=>{if(e.target.id==='reload')location.reload()});
+
+/* ---------- bits ---------- */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function theme(){const rh=RH(),th=rh&&rh.settings&&rh.settings.theme||'lavender';document.documentElement.dataset.theme=th;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
+
+/* Open where the current reminder points, otherwise where you left off. */
+(function start(){
+  theme();
+  const r=activeReminder();
+  load('routine');load('habits');
+  show(new URLSearchParams(location.search).get('tab')||(r?r.go:D.tab)||'routine');
+  setTimeout(()=>load('house'),1500);
+  addEventListener('storage',e=>{if(e.key===RKEY){reconcile();renderBanner();theme()}});
+  setInterval(()=>{reconcile();renderBanner()},4000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){reconcile();renderBanner()}});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
