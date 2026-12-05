@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Day Hunter</title>
+<title>Calm Hunter</title>
 <meta name="description" content="Routines, habits and house jobs in one place.">
 <meta name="theme-color" content="#f4f1fb">
 <link rel="manifest" href="manifest.webmanifest">
@@ -72,7 +72,7 @@ a{color:var(--accent);font-weight:800}
       <button data-tab="habits" role="tab">✅ Habits</button>
       <button data-tab="house" role="tab">🧹 House</button>
     </div>
-    <button class="gear" id="gear" aria-label="Day Hunter settings">⚙</button>
+    <button class="gear" id="gear" aria-label="Calm Hunter settings">⚙</button>
   </div>
   <div id="banner"></div>
 </header>
@@ -85,10 +85,10 @@ a{color:var(--accent);font-weight:800}
 <div id="toast" hidden></div>
 
 <script>
-/* Day Hunter: one front door for Routine Hunter, Habit Hunter and Dust Hunter.
+/* Calm Hunter: one front door for Routine Hunter, Habit Hunter and Dust Hunter.
    The three apps live at their own addresses on the same site, so they share this app's storage and sign-ins.
    Nothing is copied or moved: each app keeps its own data exactly where it was. */
-const VER='0.1.0', KEY='dayhunter-v1', RKEY='routinehunter-v1';
+const VER='0.1.1', KEY='calmhunter-v1', RKEY='routinehunter-v1';
 const APPS={routine:'../routine-hunter/',habits:'../habit-hunter/',house:'../dust-hunter/'};
 const NAMES={routine:'Routine',habits:'Habits',house:'House'};
 const $=id=>document.getElementById(id);
@@ -103,7 +103,7 @@ const DEFAULT_REM=[
   {id:'pm',on:true,time:'19:00',text:'Evening routine time',go:'routine'},
   {id:'hb',on:true,time:'21:30',text:'Have you updated habits?',go:'habits'}];
 let D;
-try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
+try{D=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('dayhunter-v1'))}catch(e){D=null} /* carries settings over from the Day Hunter name */
 D=Object.assign({tab:'routine',reminders:DEFAULT_REM,links:{},routineLinks:{},auto:{},dismissed:{},log:[]},D||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 
@@ -234,7 +234,7 @@ function renderPanel(){
     }
   }
   if(D.log.length)h+=`<h2>✓ Recent automatic ticks</h2><div class="card"><ul class="log small">${D.log.slice(0,10).map(l=>`<li><b>${esc(l.name)}</b> <span class="muted">for ${esc(l.day)} · ${new Date(l.at).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</span></li>`).join('')}</ul></div>`;
-  h+=`<h2>ℹ️ About</h2><div class="card small">Day Hunter ${VER}. Each section is the full app, with its data where it has always been. Open one on its own: <a href="${APPS.routine}" target="_blank">Routine</a> · <a href="${APPS.habits}" target="_blank">Habits</a> · <a href="${APPS.house}" target="_blank">House</a>.<br><br><button class="btn ghost" id="reload">Reload all sections</button></div></div>`;
+  h+=`<h2>ℹ️ About</h2><div class="card small">Calm Hunter ${VER}. Each section is the full app, with its data where it has always been. Open one on its own: <a href="${APPS.routine}" target="_blank">Routine</a> · <a href="${APPS.habits}" target="_blank">Habits</a> · <a href="${APPS.house}" target="_blank">House</a>.<br><br><button class="btn ghost" id="reload">Reload all sections</button></div></div>`;
   $('panel').innerHTML=h;
 }
 $('panel').addEventListener('change',e=>{
