@@ -28,6 +28,7 @@
         if(user&&access==="denied"){window.CALM_DENIED=user.email;userCb(null);return}
         window.CALM_DENIED="";
         userCb(user&&access!=="unknown"?{uid:user.uid,email:user.email}:null);
+        if(user&&access==="invited")setTimeout(()=>window.RT&&RT.connect(),0);
       });
       return h;
     });
@@ -246,6 +247,105 @@ body.full .tile b { font-size:22px; }
 .status { background:var(--blue); border-radius:12px; padding:8px 12px; font-size:14px; }
 .empty { text-align:center; padding:26px 14px; display:flex; flex-direction:column; align-items:center; gap:8px; }
 @media (prefers-reduced-motion: reduce) { .progress div { transition:none; } }
+
+/* ---- Routines (from Routine Hunter) ---- */
+#rt, #rt *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#rt button,#rt input,#rt select{font:inherit;color:inherit}
+#rt button{cursor:pointer;border:0;background:none}
+#rt main{flex:1;padding:8px 16px 96px;max-width:560px;width:100%;margin:0 auto}
+#rt .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+#rt .muted{color:var(--muted)}
+#rt .small{font-size:13px}
+#rt .btn{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:12px 18px;font-weight:800}
+#rt .btn.ghost{background:var(--soft);color:var(--ink)}
+#rt .btn.danger{background:#c0392b;color:#fff}
+#rt .btn.block{display:block;width:100%}
+#rt .row{display:flex;align-items:center;gap:10px}
+#rt .spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rt h2{font-size:20px;font-weight:900;margin:6px 0 12px}
+#rt h3{font-size:16px;font-weight:900;margin:0 0 8px}
+#rt .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+#rt .chip{flex:none;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
+#rt .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#rt .step{text-align:center;padding:22px 18px 18px;min-height:calc(100dvh - 250px);display:flex;flex-direction:column}
+#rt .step .meta{font-weight:800;color:var(--muted);font-size:14px}
+#rt .dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0;flex-wrap:wrap}
+#rt .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+#rt .dots i.d{background:var(--accent)}
+#rt .dots i.s{background:transparent;border:2px solid var(--muted)}
+#rt .dots i.c{background:var(--accent);box-shadow:0 0 0 3px var(--soft);transform:scale(1.15)}
+#rt .step .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+#rt .chain{color:var(--muted);font-weight:700;font-size:15px}
+#rt .chain b{color:var(--ink)}
+#rt .big-emoji{font-size:84px;line-height:1.1;margin:14px 0 6px}
+#rt .step-name{font-size:32px;font-weight:900;line-height:1.15;margin:0}
+#rt .note{color:var(--muted);margin-top:8px}
+#rt .timer{margin:16px auto 0;display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:9px 16px;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+#rt .timer.up{background:var(--accent);color:var(--accent-ink)}
+#rt .done-btn{background:var(--accent);color:var(--accent-ink);font-size:24px;font-weight:900;border-radius:20px;padding:20px;width:100%}
+#rt .skip-btn{margin-top:10px;color:var(--muted);font-weight:800;padding:8px 14px;font-size:14px}
+#rt .skip-btn.arm{color:#c0392b}
+#rt .center{text-align:center}
+#rt .celebrate{font-size:64px;margin:10px 0}
+#rt .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;font-weight:800;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:92vw}
+#rt .toast button{color:var(--bg);background:rgba(255,255,255,.18);border-radius:10px;padding:6px 12px;font-weight:900}
+#rt .r-item{display:flex;gap:12px;align-items:center;padding:14px;cursor:pointer}
+#rt .r-item .e{font-size:30px}
+#rt .r-item .t{flex:1;min-width:0}
+#rt .r-item .n{font-weight:900;font-size:17px}
+#rt .badge{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:2px}
+#rt label.f{display:block;font-weight:800;font-size:13px;color:var(--muted);margin:12px 0 5px}
+#rt input[type=text],#rt input[type=number],#rt input[type=time],#rt select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+#rt .days{display:flex;gap:6px}
+#rt .days button{flex:1;padding:10px 0;border-radius:12px;background:var(--soft);font-weight:900;color:var(--muted)}
+#rt .days button.on{background:var(--accent);color:var(--accent-ink)}
+#rt .s-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+#rt .s-row:last-child{border-bottom:0}
+#rt .s-row .e{font-size:22px;width:30px;text-align:center}
+#rt .s-row .t{flex:1;min-width:0;font-weight:800}
+#rt .s-row .t small{display:block;color:var(--muted);font-weight:700}
+#rt .ib{width:34px;height:34px;border-radius:10px;background:var(--soft);font-weight:900;color:var(--muted)}
+#rt .ib:disabled{opacity:.35}
+#rt .chainview{font-size:14px;line-height:1.7;color:var(--muted)}
+#rt .chainview b{color:var(--ink)}
+#rt .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+#rt .sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:90dvh;overflow:auto}
+#rt .emoji-pick{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#rt .emoji-pick button{font-size:22px;width:40px;height:40px;border-radius:10px}
+#rt .emoji-pick button:active{background:var(--soft)}
+#rt .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:14px}
+#rt .seg button{flex:1;padding:8px 0;border-radius:10px;font-weight:900;color:var(--muted);font-size:14px}
+#rt .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#rt .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+#rt .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+#rt .tile .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+#rt .tile .l{font-size:12px;font-weight:800;color:var(--muted)}
+#rt svg text{font-family:Nunito,system-ui,sans-serif}
+.tip{position:fixed;z-index:40;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:800;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}
+#rt .wl{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:4px 0}
+#rt .wl .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+#rt .wl .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+#rt .wl .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800}
+#rt .legend{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:800;margin-top:6px}
+#rt .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#rt table.tv{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+#rt table.tv td,#rt table.tv th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+#rt details summary{cursor:pointer;font-weight:800;color:var(--muted);font-size:13px;margin-top:8px}
+#rt .toggle{width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none}
+#rt .toggle::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#rt .toggle.on{background:var(--accent)}
+#rt .toggle.on::after{left:23px}
+#rt .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
+#rt .set-row:last-child{border-bottom:0}
+#rt .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#rt .themes button{border-radius:14px;padding:10px 4px;font-weight:800;font-size:12px;border:2px solid transparent}
+#rt .themes button.on{border-color:var(--ink)}
+#rt{--ink:var(--text);--accent:var(--purple-strong);--accent-ink:var(--on-strong);--soft:var(--purple);color:var(--text)}
+#rt main{padding:0;max-width:none}
+#rt .rt-tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto}
+#rt .rt-tabs button{flex:1;padding:9px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;color:var(--muted);white-space:nowrap}
+#rt .rt-tabs button.on{background:var(--purple);color:var(--text);border-color:transparent}
+
 </style>
 
 <div id="wrap"><main id="view"></main></div>
@@ -372,7 +472,7 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.7.0";window.CALM_VERSION=VERSION,BETA=false;
+const VERSION="0.8.0";window.CALM_VERSION=VERSION,BETA=false;
 const S={tab:"Today",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
@@ -435,8 +535,10 @@ function render(force){
   if(!force&&typingInView()){S.dirty=true;return}
   S.dirty=false;
   const sc=window.scrollY;
-  $("tabs").innerHTML=["Today","Habits","Stats","Comments","More"].map(t=>`<button data-act="tab" data-v="${t}" ${t===S.tab?'aria-current="page"':""}>${t}</button>`).join("");
+  const navOn=["Stats","Comments"].includes(S.tab)?"Habits":S.tab;
+  $("tabs").innerHTML=["Today","Routines","Habits","More"].map(t=>`<button data-act="tab" data-v="${t}" ${t===navOn?'aria-current="page"':""}>${t}</button>`).join("");
   document.querySelector("nav").hidden=!S.uid;
+  if(S.uid&&S.tab==="Routines"){if(!document.getElementById("rt")){$("view").innerHTML=`<div class="head"><h1>Routines</h1></div><div id="rtwrap"></div>`;window.RT&&RT.mount($("rtwrap"))}return}
   $("view").innerHTML=(S.uid?({Today:viewToday,Habits:viewHabits,Stats:viewStats,Comments:viewComments,More:viewMore})[S.tab]:viewSignIn)();
   if(S.tab==="Stats"){const h=$("heatScroll");if(h)h.scrollLeft=h.scrollWidth}
   window.scrollTo(0,sc);
@@ -499,7 +601,7 @@ function rowToday(h,st,d,faded){
 
 function viewHabits(){
   const paused=h=>isPausedOn(h,S.today)?1:0,list=habits().sort((a,b)=>paused(a)-paused(b));
-  let h=banner()+`<div class="head"><h1>Habits</h1>${addBtn()}</div>`;
+  let h=banner()+`<div class="head"><h1>Habits</h1>${addBtn()}</div><div class="row" style="margin-bottom:10px"><button class="btn ghost" style="flex:1" data-act="tab" data-v="Stats">Stats</button><button class="btn ghost" style="flex:1" data-act="tab" data-v="Comments">Comments</button></div>`;
   if(!list.length)h+=`<div class="card empty muted">${S.loaded?"No habits yet. Tap + Add to create one.":"Loading your habits…"}</div>`;
   for(const x of list){
     const st=computeStats(x,doneOf(x.id),S.today),p=paused(x);
@@ -600,7 +702,7 @@ const THEMES=[["calm","Calm","Cool, clear blues.",["#F0F5FA","#D5E6F4","#2D74AF"
 /* Shared Hunter theme names map onto this app's skins. Old skin names still work. */
 const SKIN_OF=k=>{const t=THEMES.find(x=>x[0]===k);if(t)return t[4];return ["lavender","midnight","business","sunny","winter","christmas"].includes(k)?k:"lavender"};
 const THEME_OF=k=>{if(THEMES.find(x=>x[0]===k))return k;const t=THEMES.find(x=>x[4]===k);return t?t[0]:"cosy"};
-const NEWS=[["0.7.0","Calm Hunter is now one app. Habits come first: sign in once with Google for all the Hunter apps, and bring your Habit Hunter data in from a backup file. Routines, house jobs, lists and timers follow in the next updates."],["0.6.0","Sign in with Google. Your habits sync between your phone and laptop, work offline, and stay safe when you clear your browser."],["0.5.0","Runs on its own as an installable app, with everything stored on your phone. Themes, backup and restore, quick-start habits, and a beta feedback box."],
+const NEWS=[["0.8.0","Routines are in Calm. They move across from Routine Hunter on this device by themselves, then sync between your phone and laptop. A routine step or routine with the same name as a habit ticks that habit. Stats and Comments are now at the top of Habits."],["0.7.0","Calm Hunter is now one app. Habits come first: sign in once with Google for all the Hunter apps, and bring your Habit Hunter data in from a backup file. Routines, house jobs, lists and timers follow in the next updates."],["0.6.0","Sign in with Google. Your habits sync between your phone and laptop, work offline, and stay safe when you clear your browser."],["0.5.0","Runs on its own as an installable app, with everything stored on your phone. Themes, backup and restore, quick-start habits, and a beta feedback box."],
   ["0.4.0","Full-screen stats with a landscape layout."],["0.3.0","Daily goals: number of times or minutes, split across sessions. Ten colours."],
   ["0.2.0","Rebuilt for phones."],["0.1.0","First prototype."]];
 function daysSince(iso){return iso?diffDays(S.today,iso.slice(0,10)):null}
@@ -877,6 +979,16 @@ document.addEventListener("visibilitychange",()=>{
 });
 setInterval(rollDay,30000);
 
+
+/* ---------- routines tick habits ---------- */
+/* When a routine step (or a whole routine) is done today and a habit has the same name, the habit is ticked. */
+function routineTicks(){try{
+  if(!S.uid||!window.RT)return;const names=new Set(RT.doneToday().map(n=>n.trim().toLowerCase()));if(!names.size)return;
+  let n=0;for(const h of habits()){if(h.goalType==="minutes"||h.goalType==="times"&&+h.goalAmount>1)continue;
+    if(names.has(String(h.name).trim().toLowerCase())&&!isDone(h.id,S.today)){setDone(h.id,S.today,true);n++}}
+  if(n){toast(`Ticked ${plural(n,"habit")} from your routine.`);if(S.tab!=="Routines")render()}
+}catch(e){console.warn(e)}}
+window.addEventListener("routine-saved",()=>setTimeout(routineTicks,50));
 /* ---------- starting up ---------- */
 async function start(){
   try{const t=localStorage.getItem("hunter.theme");if(t)S.settings.theme=t}catch(e){}
@@ -924,5 +1036,448 @@ window.HH={
 start();
 </script>
 
+<script>
+(function(){
+'use strict';
+const mounted=()=>!!document.getElementById('rt_main');
+
+
+const VER='0.1.1', KEY='routinehunter-v1';
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYL=['S','M','T','W','T','F','S'];
+const WEEK=[1,2,3,4,5,6,0];
+const EMOJI_GROUPS=[["Home & tidying", ["🧹", "🧽", "🧼", "🪣", "🧴", "🧺", "👕", "👚", "🧦", "🫧", "🪡", "🧷", "🛏️", "🛋️", "🪑", "📚", "🗄️", "📦", "🗃️", "🧸", "🪟", "🚪", "🪴", "🌿", "🍽️", "🥄", "🗑️", "♻️", "🧯", "🔧", "🪛", "🧰", "💡", "🧤", "🛒", "🐕", "🐾", "🚗", "📬"]], ["Morning & self-care", ["☀️", "🌅", "⏰", "💧", "☕", "🍵", "🚿", "🛁", "🦷", "🪥", "🪒", "💈", "🧴", "👔", "👟", "🎒", "🔑", "👓", "🍳", "🥣", "🥗", "🍎", "🥪", "💊"]], ["Health & fitness", ["🧘", "🤸", "🏃", "🚶", "🚴", "🏊", "🏋️", "💪", "🫁", "❤️", "🥤", "😴", "💤"]], ["Mind & work", ["📝", "📅", "🗓️", "✍️", "📖", "🧠", "🎯", "✅", "📋", "💻", "📧", "📱", "📵", "🔌", "💰", "🧾", "📞", "🎸", "🎧", "🙏", "⏳"]], ["Evening", ["🌙", "🌆", "🕯️", "🫖", "📺", "🧊", "🌡️", "🔒", "⭐"]]];
+const EMOJIS=[...new Set(EMOJI_GROUPS.flatMap(g=>g[1]))];
+const emojiGrid=act=>EMOJI_GROUPS.map(([n,l])=>`<div class="muted small" style="font-weight:800;margin:10px 0 2px">${n}</div><div class="emoji-pick" style="margin-top:0">${l.map(x=>`<button data-ract="${act}" data-e="${x}" aria-label="${x}">${x}</button>`).join('')}</div>`).join('');
+const THEMES={lavender:['Lavender','#7c5cd6','#f4f1fb'],midnight:['Midnight','#8fa8ff','#0f1220'],business:['Business','#1f5f8b','#f3f5f7'],sunny:['Sunny','#d97a00','#fff8ec']};
+
+/* ---------- state ---------- */
+let S;
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const p2=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const keyOf=date=>fmtD(new Date(date.getTime()-S.settings.dayStart*36e5));
+const today=()=>keyOf(new Date());
+const addDays=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return fmtD(d)};
+const wd=k=>new Date(k+'T12:00:00').getDay();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lcFirst=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+
+function starter(){
+  const k=today(), mk=(e,n,m=0,note='')=>({id:uid(),emoji:e,name:n,mins:m,note});
+  return [
+    {id:uid(),name:'Morning',emoji:'☀️',cue:'my alarm goes off',time:'06:00',days:[0,1,2,3,4,5,6],created:k,pauses:[],
+     steps:[mk('💧','Drink a glass of water'),mk('🛏️','Make the bed'),mk('🧘','Stretch',5),mk('🚿','Shower'),mk('👔','Get dressed'),mk('📝','Plan the day',3,'Top 3 things for today')]},
+    {id:uid(),name:'Evening',emoji:'🌙',cue:'I finish dinner',time:'19:30',days:[0,1,2,3,4,5,6],created:k,pauses:[],
+     steps:[mk('🍽️','Tidy the kitchen',10),mk('👕','Lay out tomorrow’s clothes'),mk('📵','Phone on the charger'),mk('📖','Read',20),mk('😴','Lights out')]}
+  ];
+}
+function load(keep){
+  if(!keep){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
+  if(!S||!S.routines){S={v:1,settings:{theme:'lavender',sound:true,vib:true,dayStart:3},routines:[],logs:{}};S.routines=starter();S.updated=0}
+  S.settings=Object.assign({theme:'lavender',sound:true,vib:true,dayStart:3},S.settings||{});
+  S.logs=S.logs||{};
+}
+let pushT=null,cloudStop=null,lastJson='';
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn’t save – storage full?')}
+  clearTimeout(pushT);pushT=setTimeout(push,800);
+  try{window.dispatchEvent(new CustomEvent('routine-saved'))}catch(e){}
+}
+function cloudRef(){const h=window.HUNTER;if(!h||!h.user||h.access!=='invited')return null;return h.F.doc(h.db,'users',h.user.uid,'apps','calm','routine','state')}
+async function push(){const ref=cloudRef();if(!ref)return;const j=JSON.stringify(S);if(j===lastJson)return;lastJson=j;try{await window.HUNTER.F.setDoc(ref,{json:j,updated:S.updated})}catch(e){console.warn('routine sync',e)}}
+function connect(){
+  const ref=cloudRef();if(!ref||cloudStop)return;
+  cloudStop=window.HUNTER.F.onSnapshot(ref,snap=>{
+    if(!snap.exists()){push();return}
+    const d=snap.data();if(!d||!d.json||d.json===lastJson)return;
+    if((d.updated||0)>(S.updated||0)){lastJson=d.json;try{S=JSON.parse(d.json);load(true);localStorage.setItem(KEY,d.json);if(mounted()&&!document.getElementById('rt_sheet').innerHTML&&!ui.edit)render()}catch(e){}}
+    else push();
+  },()=>{});
+}
+const R=id=>S.routines.find(r=>r.id===id);
+const isPaused=r=>{const p=r.pauses&&r.pauses[r.pauses.length-1];return !!(p&&p[1]==null)};
+const inPause=(r,k)=>(r.pauses||[]).some(([s,e])=>s<=k&&(e==null||k<=e));
+const isSched=(r,k)=>r.days.includes(wd(k))&&k>=r.created&&!inPause(r,k)&&r.steps.length>0;
+const getLog=(k,rid)=>S.logs[k]&&S.logs[k][rid];
+function ensureLog(k,r){
+  S.logs[k]=S.logs[k]||{};
+  if(!S.logs[k][r.id]) S.logs[k][r.id]={start:Date.now(),order:r.steps.map(s=>s.id),steps:{}};
+  return S.logs[k][r.id];
+}
+const curIdx=lg=>lg.order.findIndex(id=>!lg.steps[id]);
+const tmin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(d.getHours()<S.settings.dayStart)m+=1440;return m};
+const fmtTime=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+p2(m):'')+' '+ap};
+const fmtDur=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min':Math.floor(m/60)+'h '+p2(m%60)+'m'};
+const todays=()=>{const k=today();return S.routines.filter(r=>isSched(r,k)).sort((a,b)=>tmin(a.time)-tmin(b.time))};
+
+/* ---------- ui state ---------- */
+const ui={tab:'now',rid:null,justDone:null,skipArm:null,timer:null,range:30,edit:null,stepEdit:null,undo:null,showTable:{}};
+
+/* ---------- feedback ---------- */
+let actx;
+function tone(freqs,dur=.12){
+  if(!S.settings.sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+      const t=actx.currentTime+i*dur;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur*2.2);
+      o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur*2.4)})}catch(e){}
+}
+const buzz=p=>{if(S.settings.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+let wakeLock=null;
+async function wake(on){
+  try{if(on&&!wakeLock&&'wakeLock' in navigator&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}
+  else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}
+}
+let toastT;
+function toast(msg,undo){
+  const el=document.getElementById('rt_toast');clearTimeout(toastT);
+  el.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${undo?'<button data-ract="undo">Undo</button>':''}</div>`;
+  toastT=setTimeout(()=>{el.innerHTML='';ui.undo=null},undo?6000:2500);
+}
+
+/* ---------- NOW ---------- */
+function pickRoutine(){
+  const list=todays(),k=today();
+  if(ui.rid&&list.some(r=>r.id===ui.rid))return R(ui.rid);
+  const unfinished=list.filter(r=>{const lg=getLog(k,r.id);return !(lg&&lg.end)});
+  const inProg=unfinished.find(r=>{const lg=getLog(k,r.id);return lg&&Object.keys(lg.steps).length});
+  if(inProg)return inProg;
+  const nm=nowMin(),past=unfinished.filter(r=>tmin(r.time)<=nm);
+  return past.length?past[past.length-1]:null;
+}
+function renderNow(){
+  const list=todays(),k=today();
+  let h='';
+  if(list.length>1||ui.rid){
+    h+='<div class="chips">'+list.map(r=>{const lg=getLog(k,r.id),st=lg&&lg.end?'✓ ':(lg&&Object.keys(lg.steps).length?'… ':'');
+      const on=(pickRoutine()||{}).id===r.id&&!ui.justDone;return `<button class="chip ${on?'on':''}" data-ract="pick" data-id="${r.id}">${st}${r.emoji} ${esc(r.name)}</button>`}).join('')+'</div>';
+  }
+  if(!S.routines.length) return h+`<div class="card center"><div class="celebrate">🧱</div><h2>No routines yet</h2><p class="muted">Build your first stack of habits.</p><button class="btn" data-ract="newRoutine">Create a routine</button></div>`;
+  if(ui.justDone){const r=R(ui.justDone);if(r)return h+renderFinished(r,k);ui.justDone=null}
+  if(!list.length) return h+`<div class="card center"><div class="celebrate">🌤️</div><h2>Nothing scheduled today</h2><p class="muted">Enjoy the day off, or start a routine anyway from the Routines tab.</p></div>`;
+  const r=pickRoutine();
+  if(!r){
+    const k2=k,unf=list.filter(x=>{const lg=getLog(k2,x.id);return !(lg&&lg.end)});
+    if(!unf.length){
+      const t=list.reduce((a,x)=>{const lg=getLog(k,x.id);a.n+=lg.order.length;a.d+=lg.order.filter(i=>lg.steps[i]&&lg.steps[i].s==='d').length;return a},{n:0,d:0});
+      return h+`<div class="card center step"><div class="mid"><div class="celebrate">🏁</div><h2>That’s everything for today</h2><p class="muted">${t.d} of ${t.n} habits done across ${list.length} routine${list.length>1?'s':''}.</p></div></div>`;
+    }
+    const nx=unf[0];
+    return h+`<div class="card center step"><div class="mid"><div class="meta">Up next</div><div class="big-emoji">${nx.emoji}</div><p class="step-name">${esc(nx.name)}</p><p class="muted">${fmtTime(nx.time)} · ${nx.steps.length} steps</p>${nx.cue?`<p class="chain">Starts after ${esc(nx.cue)}</p>`:''}</div><button class="done-btn" data-ract="pick" data-id="${nx.id}">Start now</button></div>`;
+  }
+  const lg=ensureLog(k,r);
+  if(!Object.keys(lg.steps).length&&!lg.shown){lg.start=Date.now();lg.shown=1;save()}
+  const i=curIdx(lg);
+  if(i<0){lg.end=lg.end||Date.now();save();return h+renderFinished(r,k)}
+  const sid=lg.order[i];
+  const st=r.steps.find(s=>s.id===sid)||{emoji:'❔',name:'(removed step)',mins:0};
+  const prevId=lg.order[i-1],prev=prevId&&r.steps.find(s=>s.id===prevId);
+  const chain=i===0?(r.cue?`After <b>${esc(r.cue)}</b>, I will`:`First, I will`):`After I <b>${esc(lcFirst(prev?prev.name:'finish the last step'))}</b>, I will`;
+  const dots=lg.order.map((id,j)=>{const e=lg.steps[id];return `<i class="${j===i?'c':e?(e.s==='d'?'d':'s'):''}"></i>`}).join('');
+  let timer='';
+  if(st.mins){
+    if(ui.timer&&ui.timer.sid===sid){timer=`<button class="timer" id="timer" data-ract="timerStop">⏱ <span id="tval">${timerText()}</span></button>`}
+    else timer=`<button class="timer" data-ract="timerStart" data-sid="${sid}" data-m="${st.mins}">⏱ ${st.mins} min · Start timer</button>`;
+  }
+  return h+`<div class="card step">
+    <div class="meta">${r.emoji} ${esc(r.name)} · ${i+1} of ${lg.order.length}</div>
+    <div class="dots">${dots}</div>
+    <div class="mid">
+      <div class="chain">${chain}</div>
+      <div class="big-emoji">${st.emoji}</div>
+      <p class="step-name">${esc(st.name)}</p>
+      ${st.note?`<div class="note">${esc(st.note)}</div>`:''}
+      ${timer?`<div>${timer}</div>`:''}
+    </div>
+    <button class="done-btn" data-ract="done" data-rid="${r.id}" data-sid="${sid}">✓ Done</button>
+    <button class="skip-btn ${ui.skipArm===sid?'arm':''}" data-ract="skip" data-rid="${r.id}" data-sid="${sid}">${ui.skipArm===sid?'Tap again to skip':'Skip this one'}</button>
+  </div>`;
+}
+function renderFinished(r,k){
+  const lg=getLog(k,r.id),d=lg.order.filter(i=>lg.steps[i]&&lg.steps[i].s==='d').length,n=lg.order.length;
+  const sk=streaks(r),next=todays().find(x=>{const l=getLog(k,x.id);return x.id!==r.id&&!(l&&l.end)});
+  return `<div class="card center step"><div class="mid">
+    <div class="celebrate">${d===n?'🎉':'✅'}</div><h2>${esc(r.name)} complete</h2>
+    <p class="muted">${d} of ${n} done${n-d?` · ${n-d} skipped`:''}${lg.end&&lg.start?` · ${fmtDur(lg.end-lg.start)}`:''}</p>
+    <p style="font-weight:900;font-size:18px">🔥 ${sk.cur} day streak</p></div>
+    <button class="done-btn" data-ract="continue">${next?`Next: ${next.emoji} ${esc(next.name)} at ${fmtTime(next.time)}`:'Back to today'}</button>
+    <button class="skip-btn" data-ract="reopen" data-rid="${r.id}">Undo last step</button></div>`;
+}
+function timerText(){if(!ui.timer)return '';const left=Math.max(0,Math.round((ui.timer.end-Date.now())/1000));return left?Math.floor(left/60)+':'+p2(left%60):'Time’s up ✓'}
+setInterval(()=>{
+  if(!ui.timer)return;const el=document.getElementById('tval');
+  if(el){el.textContent=timerText();if(Date.now()>=ui.timer.end){document.getElementById('timer').classList.add('up');if(!ui.timer.rang){ui.timer.rang=1;tone([784,988,1175,1568],.16);buzz([200,100,200,100,400])}}}
+},500);
+
+function act(rid,sid,s){
+  const k=today(),r=R(rid),lg=ensureLog(k,r);
+  ui.undo={k,rid,prev:JSON.stringify(lg)};
+  if(!Object.keys(lg.steps).length&&Date.now()-lg.start>20*6e4)lg.start=Date.now()-60e3;
+  lg.steps[sid]={s,at:Date.now()};
+  ui.skipArm=null;if(ui.timer&&ui.timer.sid===sid)ui.timer=null;
+  if(curIdx(lg)<0){lg.end=Date.now();ui.justDone=rid;ui.rid=null;
+    const d=lg.order.every(i=>lg.steps[i].s==='d');tone(d?[523,659,784,1047]:[523,659,784],.13);buzz([60,60,60,60,200])}
+  else{s==='d'?(tone([660,880],.08),buzz(40)):buzz(15)}
+  save();toast(s==='d'?'Done ✓':'Skipped',true);render();
+}
+
+/* ---------- STATS ---------- */
+function dayStat(r,k){
+  if(!isSched(r,k))return null;
+  const lg=getLog(k,r.id);
+  if(k===today()&&!(lg&&lg.end))return 'pending';
+  if(!lg)return {total:r.steps.length,done:0,skipped:0,finished:false};
+  const done=lg.order.filter(i=>lg.steps[i]&&lg.steps[i].s==='d').length,skipped=lg.order.filter(i=>lg.steps[i]&&lg.steps[i].s==='s').length;
+  return {total:lg.order.length,done,skipped,finished:!!lg.end,dur:lg.end?lg.end-lg.start:null,lg};
+}
+function streaks(r){
+  let run=0,best=0,k=r.created,t=today(),guard=0;
+  while(k<=t&&guard++<4000){const st=dayStat(r,k);if(st&&st!=='pending'){if(st.finished){run++;best=Math.max(best,run)}else run=0}k=addDays(k,1)}
+  return {cur:run,best};
+}
+function rangeKeys(n){const t=today(),a=[];for(let i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const shortD=k=>{const d=new Date(k+'T12:00:00');return d.getDate()+' '+d.toLocaleString('en-AU',{month:'short'})};
+
+function renderStats(){
+  const keys=rangeKeys(ui.range),rs=S.routines;
+  let T={n:0,d:0,sched:0,fin:0};
+  rs.forEach(r=>keys.forEach(k=>{const st=dayStat(r,k);if(st&&st!=='pending'){T.n+=st.total;T.d+=st.done;T.sched++;if(st.finished)T.fin++}}));
+  const bestCur=rs.reduce((m,r)=>Math.max(m,streaks(r).cur),0);
+  let h=`<div class="seg">${[7,30,90].map(n=>`<button class="${ui.range===n?'on':''}" data-ract="range" data-n="${n}">${n} days</button>`).join('')}</div>
+  <div class="tiles"><div class="tile"><div class="v">${T.n?pct(T.d,T.n)+'%':'–'}</div><div class="l">Habits done</div></div>
+  <div class="tile"><div class="v">${T.fin}/${T.sched}</div><div class="l">Routines finished</div></div>
+  <div class="tile"><div class="v">🔥${bestCur}</div><div class="l">Best current streak</div></div></div>`;
+  h+=`<div class="card"><h3>Last 12 weeks</h3><p class="muted small" style="margin:0 0 8px">Share of habits done each day, all routines.</p>${heatmap()}</div>`;
+  if(!rs.length)h+='<p class="muted center">No routines yet.</p>';
+  rs.forEach(r=>{
+    const sk=streaks(r),days=keys.map(k=>[k,dayStat(r,k)]);
+    let n=0,d=0,fin=0,sched=0,durs=[];const per={};r.steps.forEach(s=>per[s.id]={d:0,n:0});
+    days.forEach(([k,st])=>{if(!st||st==='pending')return;sched++;n+=st.total;d+=st.done;if(st.finished)fin++;if(st.dur)durs.push(st.dur);
+      if(st.lg)st.lg.order.forEach(id=>{if(per[id]){per[id].n++;if(st.lg.steps[id]&&st.lg.steps[id].s==='d')per[id].d++}});
+      else r.steps.forEach(s=>per[s.id].n++)});
+    durs.sort((a,b)=>a-b);const med=durs.length?durs[Math.floor(durs.length/2)]:null;
+    const weak=r.steps.filter(s=>per[s.id].n).map(s=>({s,p:pct(per[s.id].d,per[s.id].n)})).sort((a,b)=>a.p-b.p);
+    h+=`<div class="card"><div class="spread"><h3>${r.emoji} ${esc(r.name)}${isPaused(r)?'<span class="badge">Paused</span>':''}</h3><span style="font-weight:900">🔥 ${sk.cur} <span class="muted small">best ${sk.best}</span></span></div>
+    <div class="row small muted" style="gap:14px;font-weight:800;margin-bottom:6px"><span>${n?pct(d,n)+'%':'–'} done</span><span>${fin}/${sched} finished</span><span>${med?'~'+fmtDur(med)+' typical':''}</span></div>
+    ${barChart(days)}
+    ${weak.length?`<h3 style="margin-top:14px">Weakest links</h3><p class="muted small" style="margin:0 0 6px">Steps you skip or miss most. The chain is only as strong as these.</p>${weak.map(w=>`<div class="wl"><span>${w.s.emoji} ${esc(w.s.name)}</span><span class="bar"><i style="width:${w.p}%"></i></span><span class="p">${w.p}%</span></div>`).join('')}`:''}
+    <details ${ui.showTable[r.id]?'open':''} data-tbl="${r.id}"><summary>Show as table</summary><table class="tv"><tr><th>Date</th><th>Done</th><th>Skipped</th><th>Time</th></tr>${days.filter(([k,st])=>st&&st!=='pending').reverse().map(([k,st])=>`<tr><td>${DAYN[wd(k)]} ${shortD(k)}</td><td>${st.done}/${st.total}</td><td>${st.skipped}</td><td>${st.dur?fmtDur(st.dur):(st.finished?'':'not finished')}</td></tr>`).join('')}</table></details>
+    </div>`;
+  });
+  return h;
+}
+function barChart(days){
+  const W=340,H=120,pad=22,n=days.length,bw=(W-pad)/n,gap=n>40?1:2;
+  let bars='';
+  days.forEach(([k,st],i)=>{
+    const x=pad+i*bw;
+    if(!st){return}
+    if(st==='pending'){bars+=`<rect x="${x+gap/2}" y="${H-pad-3}" width="${Math.max(1,bw-gap)}" height="3" rx="1.5" fill="var(--line)" data-tip="${shortD(k)}: in progress"/>`;return}
+    const p=st.total?st.done/st.total:0,bh=Math.max(3,(H-pad-8)*p);
+    bars+=`<rect x="${x+gap/2}" y="${H-pad-bh}" width="${Math.max(1,bw-gap)}" height="${bh}" rx="${Math.min(4,(bw-gap)/2)}" fill="${p?'var(--accent)':'var(--line)'}"/>`+
+      `<rect x="${x}" y="0" width="${bw}" height="${H-pad}" fill="transparent" data-tip="${DAYN[wd(k)]} ${shortD(k)}: ${st.done}/${st.total} done${st.finished?'':' · not finished'}"/>`;
+  });
+  const grid=[0,50,100].map(v=>{const y=H-pad-(H-pad-8)*v/100;return `<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pad-4}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--muted)">${v}</text>`}).join('');
+  const lab=[0,n-1].map(i=>`<text x="${pad+i*bw+bw/2}" y="${H-6}" font-size="10" text-anchor="${i?'end':'start'}" fill="var(--muted)">${shortD(days[i][0])}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Percent of habits done per day">${grid}${bars}${lab}</svg>`;
+}
+function heatmap(){
+  const t=today();let start=addDays(t,-83);while(wd(start)!==1)start=addDays(start,-1);
+  const cell=13,g=3,cols=Math.ceil((((new Date(t+'T12:00')-new Date(start+'T12:00'))/864e5)+1)/7),W=24+cols*(cell+g),H=7*(cell+g)+4;
+  let s='';
+  for(let c=0;c<cols;c++)for(let r=0;r<7;r++){
+    const k=addDays(start,c*7+r);if(k>t)continue;
+    let n=0,d=0,any=false,pend=false;
+    S.routines.forEach(rt=>{const st=dayStat(rt,k);if(st==='pending')pend=true;else if(st){any=true;n+=st.total;d+=st.done}});
+    let fill='var(--soft)',tip=`${shortD(k)}: nothing scheduled`,op=1;
+    if(any&&n){const p=d/n;tip=`${DAYN[wd(k)]} ${shortD(k)}: ${Math.round(p*100)}% (${d}/${n})`;fill=p?`color-mix(in srgb, var(--accent) ${Math.round(25+p*75)}%, var(--card))`:'var(--line)'}
+    else if(pend){tip=`${shortD(k)}: in progress`}
+    s+=`<rect x="${24+c*(cell+g)}" y="${r*(cell+g)}" width="${cell}" height="${cell}" rx="3" fill="${fill}" ${k===t?'stroke="var(--ink)" stroke-width="1.5"':''} data-tip="${tip}"/>`;
+  }
+  const lbl=['M','','W','','F','',''].map((l,i)=>l?`<text x="0" y="${i*(cell+g)+10}" font-size="10" fill="var(--muted)">${l}</text>`:'').join('');
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Daily completion heatmap">${lbl}${s}</svg></div>
+  <div class="legend">Less <i style="background:var(--line)"></i>${[25,50,75,100].map(p=>`<i style="background:color-mix(in srgb, var(--accent) ${Math.round(25+p*.75)}%, var(--card))"></i>`).join('')} More</div>`;
+}
+
+/* ---------- ROUTINES ---------- */
+function renderRoutines(){
+  if(ui.edit)return renderEditor();
+  let h='<h2>Your routines</h2>';
+  h+=S.routines.slice().sort((a,b)=>tmin(a.time)-tmin(b.time)).map(r=>`<div class="card r-item" data-ract="edit" data-id="${r.id}"><div class="e">${r.emoji}</div><div class="t"><div class="n">${esc(r.name)}${isPaused(r)?'<span class="badge">Paused</span>':''}</div>
+    <div class="muted small" style="font-weight:700">${fmtTime(r.time)} · ${daysText(r.days)} · ${r.steps.length} step${r.steps.length===1?'':'s'}</div>
+    ${r.cue?`<div class="muted small">After ${esc(r.cue)}…</div>`:''}</div><div class="muted">›</div></div>`).join('');
+  h+='<button class="btn block" data-ract="newRoutine">+ New routine</button>';
+  return h;
+}
+function daysText(d){if(d.length===7)return 'Every day';const s=[...d].sort().join();if(s==='1,2,3,4,5')return 'Weekdays';if(s==='0,6')return 'Weekends';return WEEK.filter(x=>d.includes(x)).map(x=>DAYN[x]).join(' ')}
+function renderEditor(){
+  const e=ui.edit;
+  const steps=e.steps.map((s,i)=>`<div class="s-row"><div class="e">${s.emoji}</div><div class="t" data-ract="stepEdit" data-i="${i}">${esc(s.name)}<small>${s.mins?s.mins+' min timer':''}${s.mins&&s.note?' · ':''}${esc(s.note||'')}</small></div>
+    <button class="ib" data-ract="mv" data-i="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="ib" data-ract="mv" data-i="${i}" data-d="1" ${i<e.steps.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="ib" data-ract="stepEdit" data-i="${i}" aria-label="Edit">✎</button></div>`).join('');
+  const chain=e.steps.length?`<b>After ${esc(e.cue||'…')}</b>`+e.steps.map(s=>` → ${s.emoji} ${esc(s.name)}`).join(''):'';
+  return `<div class="spread"><button class="btn ghost" data-ract="cancelEdit">‹ Back</button><button class="btn" data-ract="saveEdit">Save</button></div>
+  <div class="card" style="margin-top:14px">
+    <div class="row"><div style="width:74px"><label class="f">Icon</label><button class="btn ghost" style="font-size:26px;width:100%;padding:6px" data-ract="pickEmoji" data-for="routine">${e.emoji}</button></div>
+    <div style="flex:1"><label class="f">Name</label><input type="text" id="e_name" value="${esc(e.name)}" maxlength="40"></div></div>
+    <label class="f">Anchor – the existing habit this stack hangs off</label>
+    <div class="row"><span style="font-weight:800">After</span><input type="text" id="e_cue" value="${esc(e.cue)}" placeholder="my alarm goes off" maxlength="60"></div>
+    <label class="f">Usual start time</label><input type="time" id="e_time" value="${e.time}">
+    <label class="f">Days</label><div class="days">${WEEK.map(d=>`<button class="${e.days.includes(d)?'on':''}" data-ract="day" data-d="${d}">${DAYL[d]}</button>`).join('')}</div>
+  </div>
+  <div class="card"><div class="spread"><h3 style="margin:0">Steps (in order)</h3><span class="muted small">${e.steps.length}</span></div>
+    ${steps||'<p class="muted">No steps yet.</p>'}
+    <button class="btn ghost block" style="margin-top:10px" data-ract="stepEdit" data-i="-1">+ Add step</button>
+    ${chain?`<p class="chainview" style="margin-top:12px">${chain}</p>`:''}
+  </div>
+  ${e.isNew?'':`<div class="card"><div class="set-row"><span>Pause this routine<br><span class="muted small">Hidden and won’t break your streak</span></span><button class="toggle ${e.paused?'on':''}" data-ract="togglePause"></button></div>
+  <button class="btn danger block" style="margin-top:12px" data-ract="delRoutine">Delete routine</button></div>`}`;
+}
+function syncEditFields(){const e=ui.edit;if(!e)return;const g=id=>document.getElementById(id);if(g('e_name')){e.name=g('e_name').value;e.cue=g('e_cue').value;e.time=g('e_time').value||e.time}}
+function openStepSheet(i){
+  const e=ui.edit,s=i>=0?e.steps[i]:{emoji:'✅',name:'',mins:0,note:''};
+  ui.stepEdit={i,emoji:s.emoji};
+  document.getElementById('rt_sheet').innerHTML=`<div class="sheet-bg" data-ract="closeSheet"><div class="sheet" data-stop>
+    <h3>${i>=0?'Edit step':'New step'}</h3>
+    <div class="row"><div style="width:74px"><label class="f">Icon</label><div id="se_emoji" style="font-size:34px;text-align:center">${s.emoji}</div></div>
+    <div style="flex:1"><label class="f">What you’ll do</label><input type="text" id="se_name" value="${esc(s.name)}" placeholder="e.g. Drink a glass of water" maxlength="50"></div></div>
+    <div style="max-height:34dvh;overflow:auto">${emojiGrid('setStepEmoji')}</div>
+    <label class="f">Timer (minutes, 0 = none)</label><input type="number" id="se_mins" min="0" max="180" inputmode="numeric" value="${s.mins||0}">
+    <label class="f">Note (optional)</label><input type="text" id="se_note" value="${esc(s.note||'')}" maxlength="80">
+    <div class="row" style="margin-top:16px">${i>=0?'<button class="btn danger" data-ract="delStep">Delete</button>':''}<span style="flex:1"></span><button class="btn ghost" data-ract="closeSheet">Cancel</button><button class="btn" data-ract="saveStep">Save</button></div>
+  </div></div>`;
+  if(i<0)setTimeout(()=>document.getElementById('se_name').focus(),50);
+}
+function openEmojiSheet(){
+  document.getElementById('rt_sheet').innerHTML=`<div class="sheet-bg" data-ract="closeSheet"><div class="sheet" data-stop><h3>Pick an icon</h3>
+  ${emojiGrid('setRoutineEmoji')}
+  <label class="f">Or type any emoji</label><div class="row"><input type="text" id="cust_emoji" maxlength="4"><button class="btn" data-ract="setRoutineEmoji" data-custom="1">Use</button></div></div></div>`;
+}
+const closeSheet=()=>{document.getElementById('rt_sheet').innerHTML='';ui.stepEdit=null};
+function saveEdit(){
+  syncEditFields();const e=ui.edit;
+  if(!e.name.trim()){toast('Give the routine a name');return}
+  if(!e.days.length){toast('Pick at least one day');return}
+  const cue=e.cue.trim().replace(/^after\s+/i,'');
+  let r=R(e.id);
+  if(!r){r={id:e.id,created:today(),pauses:[]};S.routines.push(r)}
+  Object.assign(r,{name:e.name.trim(),emoji:e.emoji,cue,time:e.time,days:e.days,steps:e.steps.map(s=>({...s}))});
+  const was=isPaused(r);
+  if(e.paused&&!was)r.pauses.push([today(),null]);
+  if(!e.paused&&was)r.pauses[r.pauses.length-1][1]=addDays(today(),-1);
+  const lg=getLog(today(),r.id);
+  if(lg&&!lg.end){lg.order=r.steps.map(s=>s.id);if(curIdx(lg)<0)lg.end=Date.now()}
+  save();ui.edit=null;toast('Saved');render();
+}
+
+/* ---------- MORE ---------- */
+function renderMore(){
+  const st=S.settings;
+  return `<h2>Settings</h2>
+
+  <div class="card">
+    <div class="set-row"><span>Sounds</span><button class="toggle ${st.sound?'on':''}" data-ract="set" data-k="sound"></button></div>
+    <div class="set-row"><span>Vibration</span><button class="toggle ${st.vib?'on':''}" data-ract="set" data-k="vib"></button></div>
+    <div class="set-row"><span>New day starts at<br><span class="muted small">Late-night steps count for the day before</span></span>
+      <select id="dayStart" style="width:110px">${[0,1,2,3,4,5].map(h=>`<option value="${h}" ${st.dayStart===h?'selected':''}>${h?h+' am':'Midnight'}</option>`).join('')}</select></div>
+  </div>
+  <div class="card"><h3>Your data</h3><p class="muted small" style="margin-top:0">Stored on this device only. Download a backup now and then.${st.lastBackup?' Last backup: '+new Date(st.lastBackup).toLocaleDateString('en-AU')+'.':''}</p>
+    <button class="btn block" data-ract="backup">Download backup</button>
+    <button class="btn ghost block" style="margin-top:8px" data-ract="restore">Restore from backup</button>
+    <button class="btn ghost block" style="margin-top:8px" data-ract="csv">Export history (CSV)</button>
+    <button class="btn ghost block" style="margin-top:8px" data-ract="addStarter">Add starter Morning & Evening routines</button>
+    <button class="btn ghost block" style="margin-top:8px" data-ract="clearToday">Clear today’s progress</button>
+  </div>
+  <div class="card small muted"><b>How it works</b><br>Each routine is a stack: one anchor you already do, then each habit cues the next. The Now screen shows one step at a time. Streaks count days you reach the end of a routine; skips are recorded but don’t break the streak, a missed day does.<br><br>Routine Hunter v${VER}</div>`;
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---------- render & events ---------- */
+function render(){
+  if(!mounted())return;
+  const m=document.getElementById('rt_main');
+  const tabs=[['now','Now'],['routines','Routines'],['stats','Stats'],['more','Settings']];
+  m.innerHTML=`<div class="rt-tabs">${tabs.map(([k,l])=>`<button data-ract="tab" data-tab="${k}" class="${ui.tab===k?'on':''}">${l}</button>`).join('')}</div>`+(ui.tab==='now'?renderNow():ui.tab==='routines'?renderRoutines():ui.tab==='stats'?renderStats():renderMore());
+  wake(ui.tab==='now'&&!!m.querySelector('.done-btn[data-ract=done]'));
+}
+let skipT;
+document.addEventListener('click',ev=>{
+  if(!ev.target.closest('#rt'))return;
+  const el=ev.target.closest('[data-ract]');
+  if(!el)return;
+  if(el.classList.contains('sheet-bg')&&ev.target.closest('[data-stop]'))return;
+  const a=el.dataset.ract,d=el.dataset;
+  switch(a){
+    case 'tab':if(ui.tab==='routines'&&ui.edit&&d.tab!=='routines'){ui.edit=null}ui.tab=d.tab;ui.justDone=null;render();window.scrollTo(0,0);break;
+    case 'pick':ui.rid=d.id;ui.justDone=null;render();break;
+    case 'done':act(d.rid,d.sid,'d');break;
+    case 'skip':if(ui.skipArm===d.sid){act(d.rid,d.sid,'s')}else{ui.skipArm=d.sid;render();clearTimeout(skipT);skipT=setTimeout(()=>{ui.skipArm=null;if(ui.tab==='now')render()},3000)}break;
+    case 'undo':if(ui.undo){const u=ui.undo;S.logs[u.k]=S.logs[u.k]||{};S.logs[u.k][u.rid]=JSON.parse(u.prev);ui.justDone=null;ui.rid=u.rid;ui.undo=null;save();document.getElementById('rt_toast').innerHTML='';render()}break;
+    case 'continue':ui.justDone=null;ui.rid=null;render();break;
+    case 'reopen':{const lg=getLog(today(),d.rid);if(lg){let last=null,lt=0;for(const id in lg.steps)if(lg.steps[id].at>lt){lt=lg.steps[id].at;last=id}if(last)delete lg.steps[last];delete lg.end;save()}ui.justDone=null;ui.rid=d.rid;render();break}
+    case 'timerStart':ui.timer={sid:d.sid,end:Date.now()+(+d.m)*6e4};tone([880],.06);render();break;
+    case 'timerStop':ui.timer=null;render();break;
+    case 'range':ui.range=+d.n;render();break;
+    case 'newRoutine':ui.tab='routines';ui.edit={id:uid(),isNew:true,name:'',emoji:'⭐',cue:'',time:'07:00',days:[0,1,2,3,4,5,6],steps:[],paused:false};render();break;
+    case 'edit':{const r=R(d.id);ui.edit={id:r.id,name:r.name,emoji:r.emoji,cue:r.cue||'',time:r.time,days:[...r.days],steps:r.steps.map(s=>({...s})),paused:isPaused(r)};render();window.scrollTo(0,0);break}
+    case 'cancelEdit':ui.edit=null;render();break;
+    case 'saveEdit':saveEdit();break;
+    case 'day':syncEditFields();{const x=+d.d,i=ui.edit.days.indexOf(x);i<0?ui.edit.days.push(x):ui.edit.days.splice(i,1)}render();break;
+    case 'mv':syncEditFields();{const i=+d.i,j=i+(+d.d),s=ui.edit.steps;[s[i],s[j]]=[s[j],s[i]]}render();break;
+    case 'togglePause':syncEditFields();ui.edit.paused=!ui.edit.paused;render();break;
+    case 'delRoutine':if(confirm('Delete this routine? Its history stays in your backup files only.')){S.routines=S.routines.filter(r=>r.id!==ui.edit.id);ui.edit=null;save();render()}break;
+    case 'stepEdit':syncEditFields();openStepSheet(+d.i);break;
+    case 'setStepEmoji':ui.stepEdit.emoji=d.e;document.getElementById('se_emoji').textContent=d.e;break;
+    case 'saveStep':{const n=document.getElementById('se_name').value.trim();if(!n){toast('Name the step');break}
+      const s={emoji:ui.stepEdit.emoji,name:n,mins:Math.max(0,Math.min(180,parseInt(document.getElementById('se_mins').value)||0)),note:document.getElementById('se_note').value.trim()};
+      if(ui.stepEdit.i>=0)Object.assign(ui.edit.steps[ui.stepEdit.i],s);else ui.edit.steps.push({id:uid(),...s});closeSheet();render();break}
+    case 'delStep':ui.edit.steps.splice(ui.stepEdit.i,1);closeSheet();render();break;
+    case 'pickEmoji':syncEditFields();openEmojiSheet();break;
+    case 'setRoutineEmoji':{const v=d.custom?document.getElementById('cust_emoji').value.trim():d.e;if(v){ui.edit.emoji=v;closeSheet();render()}break}
+    case 'closeSheet':closeSheet();break;
+    case 'theme':S.settings.theme=d.t;save();render();break;
+    case 'set':S.settings[d.k]=!S.settings[d.k];save();render();break;
+    case 'backup':S.settings.lastBackup=Date.now();save();download(`calm-routines-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');render();break;
+    case 'restore':document.getElementById('rt_restore').click();break;
+    case 'csv':{const rows=[['date','routine','step','status','time']];Object.keys(S.logs).sort().forEach(k=>{for(const rid in S.logs[k]){const r=R(rid),lg=S.logs[k][rid];lg.order.forEach(id=>{const st=r&&r.steps.find(s=>s.id===id),e=lg.steps[id];rows.push([k,r?r.name:'(deleted)',st?st.name:'(removed)',e?(e.s==='d'?'done':'skipped'):'missed',e?new Date(e.at).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}):''])})}});
+      download(`routine-hunter-history-${today()}.csv`,rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');break}
+    case 'addStarter':S.routines.push(...starter());save();toast('Added Morning & Evening');render();break;
+    case 'clearToday':if(confirm('Clear everything you’ve ticked off today?')){delete S.logs[today()];ui.justDone=null;ui.rid=null;save();toast('Today cleared');render()}break;
+  }
+});
+document.addEventListener('change',ev=>{
+  if(!ev.target.closest('#rt'))return;
+  if(ev.target.id==='dayStart'){S.settings.dayStart=+ev.target.value;save();render()}
+});
+document.addEventListener('toggle',ev=>{const t=ev.target.dataset&&ev.target.dataset.tbl;if(t)ui.showTable[t]=ev.target.open},true);
+
+function onRestore(ev){(async()=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o.routines||!o.logs)throw 0;if(!confirm('Replace everything on this device with this backup?'))return;S=o;load(true);save();ui.rid=null;ui.justDone=null;ui.edit=null;toast('Backup restored');render()}catch(e){toast('That file isn’t a routines backup')}
+})()}
+/* chart tooltips */
+const tip=document.createElement('div');tip.className='tip';tip.hidden=true;document.body.appendChild(tip);
+function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}const b=t.getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.left=Math.min(innerWidth-80,Math.max(80,b.left+b.width/2))+'px';tip.style.top=b.top+'px';tip.hidden=false}
+document.addEventListener('pointerover',showTip);document.addEventListener('pointerdown',showTip);
+document.addEventListener('scroll',()=>tip.hidden=true,true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mounted()){render()}});
+setInterval(()=>{if(mounted()&&ui.tab==='now'&&!document.getElementById('rt_sheet').innerHTML){const k=today();if(k!==render.k){render.k=k;render()}}},60000);
+
+
+
+load();render.k=today();
+window.RT={
+  mount(el){el.innerHTML='<div id="rt"><main id="rt_main"></main><div id="rt_sheet"></div><div id="rt_toast" class="rt-toast"></div><input type="file" id="rt_restore" accept="application/json,.json" hidden></div>';
+    document.getElementById('rt_restore').addEventListener('change',onRestore);connect();render()},
+  connect,
+  get state(){return S},
+  doneToday(){const k=today(),out=[];for(const r of S.routines){const lg=getLog(k,r.id);if(!lg)continue;for(const id of lg.order||[]){const e=lg.steps[id];const st=r.steps.find(s=>s.id===id);if(e&&e.s==='d'&&st)out.push(st.name)}const all=(lg.order||[]).length&&(lg.order||[]).every(id=>lg.steps[id]);if(all)out.push(r.name)}return out}
+};
+})();
+
+</script>
 </body>
 </html>
