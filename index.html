@@ -601,7 +601,7 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.11.0";window.CALM_VERSION=VERSION,BETA=false;
+const VERSION="0.13.0";window.CALM_VERSION=VERSION,BETA=false;
 const S={tab:"Home",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
@@ -665,17 +665,34 @@ function render(force){
   S.dirty=false;
   const sc=window.scrollY;
   const sec=sections(),off=(sec.habits?[]:["Today","Habits","Stats","Comments"]).concat(sec.routines?[]:["Routines"]);
-  if(off.includes(S.tab)||!["Home","Today","Habits","Stats","Comments","Routines","House","Timer","More"].includes(S.tab))S.tab="Home";
+  if(off.includes(S.tab)||!["Home","Today","Habits","Stats","Comments","Routines","House","Timer","More","Todo"].includes(S.tab))S.tab="Home";
   $("tabs").innerHTML="";document.querySelector("nav").hidden=true;
   const top=S.tab==="Home"?"":`<div class="topbar"><button class="btn ghost homebtn" data-act="goHome" aria-label="Back to home">‹ Home</button></div>`;
   if(S.uid&&S.tab==="House"){if(!document.getElementById("hs")){$("view").innerHTML=top+`<div id="hswrap"></div>`;window.HS&&HS.mount($("hswrap"));if(S.houseTab&&window.HS){HS.open(S.houseTab)}}else if(S.houseTab&&window.HS)HS.open(S.houseTab);S.houseTab=null;return}
   if(S.uid&&S.tab==="Routines"){if(!document.getElementById("rt")){$("view").innerHTML=top+`<div class="head"><h1>Routines</h1></div><div id="rtwrap"></div>`;window.RT&&RT.mount($("rtwrap"))}return}
-  $("view").innerHTML=(S.uid?top+({Home:viewHome,Today:viewToday,Habits:viewHabits,Stats:viewStats,Comments:viewComments,More:viewMore,Timer:viewTimer})[S.tab]():viewSignIn());
+  $("view").innerHTML=(S.uid?top+({Home:viewHome,Today:viewToday,Habits:viewHabits,Stats:viewStats,Comments:viewComments,More:viewMore,Timer:viewTimer,Todo:viewTodo})[S.tab]():viewSignIn());
   if(S.tab==="Stats"){const h=$("heatScroll");if(h)h.scrollLeft=h.scrollWidth}
   window.scrollTo(0,sc);
 }
+/* ---------- My to-do: private to the signed-in person (users/{uid}/apps/calm/docs/todo) ---------- */
+const TODO={items:[],stop:null,uid:null};
+function todoWatch(){const h=window.HUNTER;if(!h||!h.user||h.access!=="invited"||TODO.uid===h.user.uid)return;
+  TODO.uid=h.user.uid;if(TODO.stop)TODO.stop();
+  TODO.stop=h.store("me").watch("todo",d=>{TODO.items=(d&&d.items)||[];if(S.tab==="Todo"||S.tab==="Home")render()});}
+setInterval(todoWatch,1500);
+function todoSave(){const h=window.HUNTER;if(h&&h.user)h.store("me").set("todo",{items:TODO.items,updated:Date.now()}).catch(e=>console.warn("todo",e));render(true)}
+function viewTodo(){const open=TODO.items.filter(x=>!x.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=TODO.items.filter(x=>x.done);
+  const row=x=>`<div class="card row" style="gap:10px;align-items:center;padding:12px 14px"><button class="btn ghost" data-act="todoTick" data-v="${x.id}" aria-label="${x.done?"Mark not done":"Mark done"}" style="min-width:44px;font-size:20px">${x.done?"☑":"☐"}</button>
+    <span style="flex:1;${x.done?"text-decoration:line-through;opacity:.6":""}">${esc(x.t)}${x.due||x.label?`<span class="muted small" style="display:block">${x.due?new Date(x.due+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):""}${x.due&&x.label?" · ":""}${esc(x.label||"")}</span>`:""}</span><button class="btn ghost" data-act="todoDel" data-v="${x.id}" aria-label="Delete">✕</button></div>`;
+  return `<div class="head"><h1>My to-do</h1></div><p class="muted small">Only you can see this list. Caitlin doesn't. On Sunday, copy the <b>Calm Hunter import</b> block from your inbox digest and paste it here. New items are added, ones you already have are skipped, and finished ones tick off.</p>
+   <div class="card"><textarea id="todoIn" rows="3" placeholder="Type a to-do, or paste the inbox import block" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit"></textarea>
+   <button class="btn pink" data-act="todoAdd" style="margin-top:8px;width:100%">Add or import</button></div>
+   ${open.length?open.map(row).join(""):'<p class="muted">Nothing to do. Nice.</p>'}
+   ${done.length?`<div class="row" style="justify-content:space-between;margin-top:16px"><b class="muted">Done (${done.length})</b><button class="btn ghost" data-act="todoClear">Clear done</button></div>${done.slice(0,30).map(row).join("")}`:""}`;}
 /* ---------- home screen: one button per part of Calm ---------- */
 const ICONS={
+  day:'<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>',
+  todo:'<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="m8 12 3 3 5-6"></path>',
   today:'<path d="M20 6 9 17l-5-5"></path>',
   routines:'<path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle>',
   habits:'<path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>',
@@ -697,9 +714,11 @@ function viewHome(){
     sec.habits&&{k:"today",label:"Today",sub:c.of?`${c.n} of ${c.of} done`:"Nothing due",go:"Today",fill:0},
     sec.routines&&{k:"routines",label:"Routines",sub:nr||"One step at a time",go:"Routines",fill:1},
     sec.habits&&{k:"habits",label:"Habits",sub:"Stats and comments",go:"Habits",fill:2},
+    {k:"day",label:"Day plan",sub:"Morning and afternoon jobs",go:"House",sub2:"Today",fill:8},
     {k:"house",label:"House jobs",sub:hs?(hs.weekTotal?(hs.weekLeft?`${plural(hs.weekLeft,"job")} left this week`:"All done this week"):"Nothing due this week"):"Shared with your household",go:"House",sub2:"Week",fill:3},
     {k:"lists",label:"Lists",sub:hs&&hs.listName?`${hs.listName}${hs.listLeft?` · ${hs.listLeft} left`:""}`:"Packing, projects",go:"House",sub2:"Lists",fill:4},
     {k:"xmas",label:"Christmas",sub:hs&&hs.xmasN?`${money(hs.xmasLeft)} left to buy`:"Presents and totals",go:"House",sub2:"Christmas",fill:6},
+    {k:"todo",label:"My to-do",sub:TODO.items.filter(x=>!x.done).length?`${TODO.items.filter(x=>!x.done).length} to do · just you`:"Just you, not shared",go:"Todo",fill:9},
     {k:"timer",label:"Timer",sub:TM?`Running · ${mmss(TM.paused?TM.left:TM.end-Date.now())}`:"Meditate or focus",go:"Timer",fill:7},
     {k:"more",label:"More",sub:"Settings and backup",go:"More",fill:5}].filter(Boolean);
   return banner()+`<div class="home">
@@ -1062,6 +1081,18 @@ const A={
     try{await L.createChannel({id:"calm-reminders",name:"Reminders",importance:4,visibility:1,vibration:true})}catch(e){}
     await L.schedule({notifications:[{id:9,title:"Calm Hunter",body:"Test reminder. Reminders are working.",schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true},channelId:"calm-reminders"}]});toast("Test reminder in 10 seconds.")}catch(e){toast("Couldn't set a reminder: "+(e.message||e))}},
   remExact(){remExact()},
+  todoAdd(){const t=($("todoIn")||{}).value||"";const now=Date.now();let added=0,ticked=0,same=0;const fresh=[];
+    for(let raw of t.split(/\n/)){const line=raw.trim();if(!line||/^```/.test(line)||/^CALMHUNTER-TODO/i.test(line))continue;
+      const parts=line.split("|").map(x=>x.trim());
+      if(/^DONE$/i.test(parts[0])&&parts[1]){const it=TODO.items.find(y=>y.ref===parts[1]);if(it&&!it.done){it.done=true;it.doneAt=now;ticked++}continue}
+      if(parts.length>=4&&/^gmail:/i.test(parts[3])){if(TODO.items.some(y=>y.ref===parts[3])||fresh.some(y=>y.ref===parts[3])){same++;continue}
+        fresh.push({id:"t"+(now+fresh.length).toString(36),t:parts[1].slice(0,300),due:/^\d{4}-\d{2}-\d{2}$/.test(parts[0])?parts[0]:null,label:parts[2]||"",ref:parts[3],done:false,at:now});added++;continue}
+      const plain=line.replace(/^\s*[-*•\d.)]+\s*/,"").trim();if(plain){fresh.push({id:"t"+(now+fresh.length).toString(36),t:plain.slice(0,300),done:false,at:now});added++}}
+    if(!added&&!ticked&&!same)return;TODO.items=fresh.concat(TODO.items);todoSave();
+    toast(`${added} added${ticked?`, ${ticked} ticked off`:""}${same?`, ${same} already there`:""}`)},
+  todoTick(el){const x=TODO.items.find(y=>y.id===el.dataset.v);if(x){x.done=!x.done;x.doneAt=x.done?Date.now():null;todoSave()}},
+  todoDel(el){TODO.items=TODO.items.filter(y=>y.id!==el.dataset.v);todoSave()},
+  todoClear(){TODO.items=TODO.items.filter(y=>!y.done);todoSave()},
   open(el){const v=el.dataset.v;closeEditor();S.logging=null;S.houseTab=el.dataset.sub||null;S.tab=v;try{history.pushState({calm:v},"")}catch(e){}window.scrollTo(0,0);render(true)},
   goHome(){closeEditor();S.logging=null;if(history.state&&history.state.calm){history.back();return}S.tab="Home";window.scrollTo(0,0);render(true)},
   secToggle(el){const k=el.dataset.v;setSection(k,!sections()[k])},
@@ -1936,7 +1967,52 @@ function statusOf(t){
   return[`Due in ${n} days (${dm(due)})`,"muted"];
 }
 const planOf=(w,tid)=>{const p=D.plans[w+"|"+tid];return p&&!p.del?p:null};
-function setPlan(w,tid,patch){const id=w+"|"+tid;put("plans",{...(D.plans[id]||{id,week:w,task:tid,day:null,people:[],extra:false}),...patch})}
+function setPlan(w,tid,patch){const id=w+"|"+tid;put("plans",{...(D.plans[id]||{id,week:w,task:tid,day:null,people:[],extra:false,block:null}),...patch})}
+const BLOCKS={am:"Morning",pm:"Afternoon"};
+const dayIdx=d=>(new Date(d+"T12:00:00").getDay()+6)%7;
+/* ---------- Today: a simple day planner with morning and afternoon blocks ---------- */
+function viewDay(){
+  if(!S.dayView||S.dayView<S.today)S.dayView=S.today;
+  const d=S.dayView,W=monday(d),di=dayIdx(d),isToday=d===S.today;
+  const{due,done}=weekItems(W);
+  const mine=due.filter(it=>it.p&&it.p.day===di),loose=due.filter(it=>!it.p||it.p.day==null);
+  const doneToday=done.filter(x=>x.date===d);
+  const title=isToday?"Today":d===addDays(S.today,1)?"Tomorrow":`${DAY[di]} ${dm(d)}`;
+  let h=`<div class="head"><h1>${title}</h1>${statusPill()}</div>
+  <div class="weekbar"><button class="btn ghost icon" data-hact="dayNav" data-v="-1" aria-label="Previous day" ${isToday?"disabled":""}>‹</button>
+   <span class="range">${new Date(d+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}</span>
+   <button class="btn ghost icon" data-hact="dayNav" data-v="1" aria-label="Next day">›</button>${isToday?"":`<button class="btn blue slim" data-hact="dayNow">Today</button>`}</div>`;
+  const total=mine.length+doneToday.length;
+  h+=`<div class="muted small">${total?`${doneToday.length} of ${plural(total,"job")} done`:"Nothing planned yet. Put jobs into a block below."}</div>`;
+  const block=(key,label,icon)=>{const items=mine.filter(it=>(it.p.block||null)===key);
+    return`<div class="label section"><span>${icon} ${label}</span><span>${items.length?plural(items.length,"job"):""}</span></div>`+
+      (items.length?items.map(it=>rowDay(it,isToday,key)).join(""):`<div class="card empty muted small">Nothing in this block.</div>`);};
+  h+=block("am","Morning","☀️")+block("pm","Afternoon","🌇");
+  const anyTime=mine.filter(it=>!it.p.block);
+  if(anyTime.length)h+=`<div class="label section"><span>🕑 Any time</span><span>${plural(anyTime.length,"job")}</span></div>`+anyTime.map(it=>rowDay(it,isToday,null)).join("");
+  const td=openTodos().filter(x=>x.due&&x.due<=d);
+  if(td.length)h+=`<div class="label section"><span>📝 To-dos due</span><span>${td.length}</span></div>`+td.map(rowTodo).join("");
+  if(loose.length)h+=`<div class="label section"><span>Due this week, not planned</span><span>${loose.length}</span></div>
+   <div class="muted small">Tap ☀️ or 🌇 to put a job into ${isToday?"today":"this day"}.</div>`+loose.sort((a,b)=>(a.r.due||"9999").localeCompare(b.r.due||"9999")).map(it=>rowLoose(it,d)).join("");
+  if(doneToday.length)h+=`<div class="label section"><span>Done</span><span>${doneToday.length}</span></div>`+doneToday.map(rowDone).join("");
+  return h;
+}
+function rowDay(it,canTick,cur){
+  const{t,p}=it,c=catOf(t.cat)[2],[st,cls]=statusOf(t),chips=peopleChips(p&&p.people);
+  return`<div class="card c${c}"><div class="row">
+   ${canTick?`<button class="tick" data-hact="tick" data-t="${t.id}" aria-pressed="false" aria-label="Mark ${esc(t.name)} done today">${TICK}</button>`:`<span class="dot" aria-hidden="true"></span>`}
+   <button class="grow rowbtn" data-hact="open" data-t="${t.id}"><div class="name">${esc(t.name)}</div><div class="muted small"><span class="${cls}">${st}</span></div>${chips?`<div class="chips">${chips}</div>`:""}</button>
+   <button class="btn ghost slim" data-hact="dayMove" data-t="${t.id}" data-v="${cur==="am"?"pm":"am"}" aria-label="Move to ${cur==="am"?"afternoon":"morning"}">${cur==="am"?"→ 🌇":"→ ☀️"}</button>
+  </div></div>`;
+}
+function rowLoose(it,d){
+  const{t}=it,c=catOf(t.cat)[2],[st,cls]=statusOf(t);
+  return`<div class="card c${c}"><div class="row">
+   <button class="grow rowbtn" data-hact="open" data-t="${t.id}"><div class="name">${esc(t.name)}</div><div class="muted small"><span class="${cls}">${st}</span></div></button>
+   <button class="btn ghost slim" data-hact="dayPut" data-t="${t.id}" data-v="am" aria-label="Put ${esc(t.name)} in the morning">☀️</button>
+   <button class="btn ghost slim" data-hact="dayPut" data-t="${t.id}" data-v="pm" aria-label="Put ${esc(t.name)} in the afternoon">🌇</button>
+  </div></div>`;
+}
 
 function weekItems(W){
   const sun=addDays(W,6),thisMon=monday(S.today);
@@ -1955,11 +2031,12 @@ function weekItems(W){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const TABS_ALL=["Week","To-do","Lists","Christmas","Tasks","History","Settings","About"];
+const TABS_ALL=["Today","Week","To-do","Lists","Christmas","Tasks","History","Settings","About"];
 const showXmas=()=>{const m=+S.today.slice(5,7);return m>=10||xmasItems().some(i=>!i.bought)};
 const TABS_NOW=()=>TABS_ALL.filter(t=>t!=="Christmas"||showXmas());
-const VERSION="2.3.0";
+const VERSION="2.4.0";
 const CHANGES=[
+ ["2.4.0","12 Dec 2026",["New Today tab: a day planner with Morning and Afternoon blocks","Put any job in the morning or afternoon block from the job, or straight from Today"]],
  ["2.3.0","12 Dec 2026",["New Lists tab: shared checklists you can reuse, like packing lists or rooms to declutter","Untick everything to use a list again"]],
  ["2.2.0","12 Dec 2026",["New Christmas tab: people, their presents and rough prices, with totals for each person and for everyone","Tick a present when it's bought; you can change the price to what it actually cost","Penny Hunter shows the Christmas totals too"]],
  ["2.1.0","5 Dec 2026",["New To-do tab: a shared list of one-off jobs that anyone can add to and tick off","Optional due date and who added it; done items stay visible for 30 days"]],
@@ -1977,7 +2054,7 @@ function render(force){
   const sc=window.scrollY;
   const nTodo=openTodos().length;
   $("h_tabs").innerHTML=TABS_NOW().filter(t=>t!=="About").map(t=>`<button data-hact="tab" data-v="${t}" ${t===S.tab?'aria-current="page"':""}>${t}${t==="To-do"&&nTodo?` <span class="count">${nTodo}</span>`:""}</button>`).join("");
-  $("h_view").innerHTML=({Week:viewWeek,"To-do":viewTodo,Lists:viewLists,Christmas:viewXmas,Tasks:viewTasks,History:viewHistory,Settings:viewSettings,About:viewAbout})[S.tab]();
+  $("h_view").innerHTML=({Today:viewDay,Week:viewWeek,"To-do":viewTodo,Lists:viewLists,Christmas:viewXmas,Tasks:viewTasks,History:viewHistory,Settings:viewSettings,About:viewAbout})[S.tab]();
   window.scrollTo(0,sc);
 }
 function statusPill(){
@@ -2010,7 +2087,8 @@ function viewWeek(){
   const canTick=W<=thisMon;
   const groups=[[],[],[],[],[],[],[],[]];
   for(const it of due){const d=it.p&&it.p.day!=null?it.p.day:7;groups[d].push(it)}
-  const sortDue=(a,b)=>(a.r.due||"9999").localeCompare(b.r.due||"9999")||a.t.name.localeCompare(b.t.name);
+  const bo=it=>({am:0,pm:1})[it.p&&it.p.block]??2;
+  const sortDue=(a,b)=>bo(a)-bo(b)||(a.r.due||"9999").localeCompare(b.r.due||"9999")||a.t.name.localeCompare(b.t.name);
   for(let d=0;d<8;d++){
     if(!groups[d].length)continue;
     groups[d].sort(sortDue);
@@ -2025,7 +2103,7 @@ function rowDue(it,canTick){
   const{t,p,extra}=it,c=catOf(t.cat)[2],last=lastDone(t.id),[st,cls]=statusOf(t);
   const bits=[extra?`<span class="due">Added to this week</span>`:`<span class="${cls}">${st}</span>`];
   if(last)bits.push(`last done ${dm(last)}`);
-  const chips=(p&&p.day!=null?`<span class="chip day">${DAY[p.day]}</span>`:"")+peopleChips(p&&p.people);
+  const chips=(p&&p.day!=null?`<span class="chip day">${DAY[p.day]}${p.block?` · ${BLOCKS[p.block]}`:""}</span>`:"")+peopleChips(p&&p.people);
   return`<div class="card c${c}"><div class="row">
    ${canTick?`<button class="tick" data-hact="tick" data-t="${t.id}" aria-pressed="false" aria-label="Mark ${esc(t.name)} done today">${TICK}</button>`:`<span class="dot" aria-hidden="true"></span>`}
    <button class="grow rowbtn" data-hact="open" data-t="${t.id}"><div class="name">${esc(t.name)}</div><div class="muted small">${bits.join(" · ")}</div>${chips?`<div class="chips">${chips}</div>`:""}</button>
@@ -2276,6 +2354,7 @@ function sheetTask(tid){
   if(t.notes)h+=`<div class="notes">${esc(t.notes)}</div>`;
   if(!past){
     h+=`<div class="label">Plan for (week of ${dm(W)})</div><div class="days">${DAY.map((d,i)=>`<button data-hact="planDay" data-t="${tid}" data-v="${i}" aria-pressed="${p.day===i}">${d}<small>${+addDays(W,i).slice(8)}</small></button>`).join("")}</div>
+    <div class="label">When in the day</div><div class="seg"><button data-hact="planBlock" data-t="${tid}" data-v="am" aria-pressed="${p.block==="am"}">☀️ Morning</button><button data-hact="planBlock" data-t="${tid}" data-v="pm" aria-pressed="${p.block==="pm"}">🌇 Afternoon</button><button data-hact="planBlock" data-t="${tid}" data-v="" aria-pressed="${!p.block}">Any time</button></div>
     <div class="label">Who</div>${ps.length?`<div class="who">${ps.map(x=>`<button class="c${x.c}" data-hact="planWho" data-t="${tid}" data-p="${x.id}" aria-pressed="${(p.people||[]).includes(x.id)}">${esc(x.name)}</button>`).join("")}</div>`
       :`<div class="muted small">Add people in Settings to put names on jobs.</div>`}`;
     if(!inWeek)h+=`<button class="btn blue" data-hact="addExtra" data-t="${tid}">Add to this week anyway</button>`;
@@ -2366,6 +2445,11 @@ document.addEventListener("click",e=>{
     case"newTask":openSheet("edit",null);break;
     case"addToWeek":openSheet("addWeek");break;
     case"close":closeSheet();break;
+    case"planBlock":{const p=planOf(S.week,tid),v=b.dataset.v||null,patch={block:v};if(v&&(!p||p.day==null))patch.day=S.week===monday(S.today)?dayIdx(S.today):0;setPlan(S.week,tid,patch);refresh();break}
+    case"dayNav":S.dayView=addDays(S.dayView||S.today,+b.dataset.v);if(S.dayView<S.today)S.dayView=S.today;render(true);break;
+    case"dayNow":S.dayView=S.today;render(true);break;
+    case"dayPut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();toast(`${D.tasks[tid].name}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
+    case"dayMove":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();break}
     case"planDay":{const p=planOf(S.week,tid),d=+b.dataset.v;setPlan(S.week,tid,{day:p&&p.day===d?null:d});refresh();break}
     case"planWho":{const p=planOf(S.week,tid),cur=new Set(p?p.people:[]),pid=b.dataset.p;cur.has(pid)?cur.delete(pid):cur.add(pid);setPlan(S.week,tid,{people:[...cur]});refresh();break}
     case"addExtra":setPlan(S.week,tid,{extra:true});if(S.sheet&&S.sheet.kind==="addWeek")toast(`${D.tasks[tid].name} added to this week`);refresh();break;
