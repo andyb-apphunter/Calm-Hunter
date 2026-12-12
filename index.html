@@ -475,6 +475,13 @@ body.full .tile b { font-size:22px; }
 #hs .h-tabs button[aria-current="page"]{background:var(--purple);color:var(--text);border-color:transparent}
 #hs .h-tabs .count{font-size:11px}
 
+
+#hs .overdue{color:#dc2626}
+#hs .bbar{position:relative;height:10px;border-radius:5px;background:var(--line,#e5e5ea);overflow:hidden;margin-top:8px}
+#hs .bbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+#hs .bbar .pl{background:rgba(120,120,140,.35)}
+#hs .bbar .sp{background:#16a34a}
+#hs .bbar .sp.over{background:#dc2626}
 </style>
 
 <div id="wrap"><main id="view"></main></div>
@@ -601,7 +608,7 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.13.0";window.CALM_VERSION=VERSION,BETA=false;
+const VERSION="0.14.0";window.CALM_VERSION=VERSION,BETA=false;
 const S={tab:"Home",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
@@ -2003,6 +2010,7 @@ function rowDay(it,canTick,cur){
    ${canTick?`<button class="tick" data-hact="tick" data-t="${t.id}" aria-pressed="false" aria-label="Mark ${esc(t.name)} done today">${TICK}</button>`:`<span class="dot" aria-hidden="true"></span>`}
    <button class="grow rowbtn" data-hact="open" data-t="${t.id}"><div class="name">${esc(t.name)}</div><div class="muted small"><span class="${cls}">${st}</span></div>${chips?`<div class="chips">${chips}</div>`:""}</button>
    <button class="btn ghost slim" data-hact="dayMove" data-t="${t.id}" data-v="${cur==="am"?"pm":"am"}" aria-label="Move to ${cur==="am"?"afternoon":"morning"}">${cur==="am"?"→ 🌇":"→ ☀️"}</button>
+   <button class="btn ghost slim" data-hact="dayOut" data-t="${t.id}" aria-label="Take ${esc(t.name)} out of the plan">✕</button>
   </div></div>`;
 }
 function rowLoose(it,d){
@@ -2034,8 +2042,9 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const TABS_ALL=["Today","Week","To-do","Lists","Christmas","Tasks","History","Settings","About"];
 const showXmas=()=>{const m=+S.today.slice(5,7);return m>=10||xmasItems().some(i=>!i.bought)};
 const TABS_NOW=()=>TABS_ALL.filter(t=>t!=="Christmas"||showXmas());
-const VERSION="2.4.0";
+const VERSION="2.5.0";
 const CHANGES=[
+ ["2.5.0","13 Dec 2026",["Christmas: a budget for each person, with spent and remaining as you tick presents off","Day plan: take a job out of its block and back to not planned"]],
  ["2.4.0","12 Dec 2026",["New Today tab: a day planner with Morning and Afternoon blocks","Put any job in the morning or afternoon block from the job, or straight from Today"]],
  ["2.3.0","12 Dec 2026",["New Lists tab: shared checklists you can reuse, like packing lists or rooms to declutter","Untick everything to use a list again"]],
  ["2.2.0","12 Dec 2026",["New Christmas tab: people, their presents and rough prices, with totals for each person and for everyone","Tick a present when it's bought; you can change the price to what it actually cost","Penny Hunter shows the Christmas totals too"]],
@@ -2230,19 +2239,23 @@ const money=n=>"$"+(Math.round((+n||0)*100)/100).toLocaleString("en-AU",{minimum
 const numIn=v=>{const n=parseFloat(String(v||"").replace(/[$,\s]/g,""));return isFinite(n)&&n>=0?Math.round(n*100)/100:0};
 const itemCost=i=>i.bought&&i.paid!==""&&i.paid!=null?+i.paid:+i.price||0;
 function xmasTotals(items){const planned=items.reduce((s,i)=>s+itemCost(i),0),spent=items.filter(i=>i.bought).reduce((s,i)=>s+itemCost(i),0);return{planned,spent,left:planned-spent,n:items.length,nb:items.filter(i=>i.bought).length}}
+function budgetBar(spent,planned,budget){const w=x=>Math.max(0,Math.min(100,x/budget*100));
+  return `<div class="bbar" role="img" aria-label="${money(spent)} spent and ${money(planned)} planned of a ${money(budget)} budget"><i class="pl" style="width:${w(planned)}%"></i><i class="sp ${spent>budget?"over":""}" style="width:${w(spent)}%"></i></div>`;}
 function viewXmas(){
-  const ps=xmasPeople(),items=xmasItems(),T=xmasTotals(items);
+  const ps=xmasPeople(),items=xmasItems(),T=xmasTotals(items),TB=ps.reduce((a,p)=>a+(+p.budget||0),0);
   let h=`<div class="head"><h1>Christmas ${XYEAR()}</h1>${statusPill()}</div>
   <div class="card stack"><div class="row" style="justify-content:space-between;text-align:center">
-    <div class="grow"><div class="muted small">Planned</div><div class="name">${money(T.planned)}</div></div>
-    <div class="grow"><div class="muted small">Bought</div><div class="name">${money(T.spent)}</div></div>
-    <div class="grow"><div class="muted small">Left to buy</div><div class="name">${money(T.left)}</div></div></div>
+    <div class="grow"><div class="muted small">Budget</div><div class="name">${money(TB)}</div></div>
+    <div class="grow"><div class="muted small">Spent</div><div class="name">${money(T.spent)}</div></div>
+    <div class="grow"><div class="muted small">Remaining</div><div class="name ${TB&&TB-T.spent<0?"overdue":""}">${money(TB-T.spent)}</div></div></div>
+    ${TB?budgetBar(T.spent,T.planned,TB):""}
     <div class="muted small" style="text-align:center">${T.nb} of ${T.n} presents bought</div></div>
-  <div class="card stack"><div class="row"><input class="grow" type="text" id="xpName" maxlength="60" placeholder="Add a person, e.g. Mum" aria-label="New person"><button class="btn pink" data-hact="xpAdd">Add</button></div></div>`;
+  <div class="card stack"><div class="row"><input class="grow" type="text" id="xpName" maxlength="60" placeholder="Add a person, e.g. Mum" aria-label="New person"><input type="text" inputmode="decimal" id="xpBudget" placeholder="Budget $" style="width:100px" aria-label="Budget for this person"><button class="btn pink" data-hact="xpAdd">Add</button></div></div>`;
   if(!ps.length)h+=`<div class="card empty muted">Add the people you're buying for, then their presents.</div>`;
   ps.forEach((p,pi)=>{
     const its=items.filter(i=>i.person===p.id).sort((a,b)=>(a.bought?1:0)-(b.bought?1:0)||(a.created||0)-(b.created||0)),t=xmasTotals(its);
-    h+=`<div class="card stack c${pi%8}"><div class="row"><button class="grow rowbtn" data-hact="xpOpen" data-id="${p.id}"><div class="name">${esc(p.name)}</div><div class="muted small">${money(t.planned)} planned · ${money(t.spent)} bought${t.left>0?` · ${money(t.left)} to go`:t.n?" · all done":""}</div></button></div>
+    h+=`<div class="card stack c${pi%8}"><div class="row"><button class="grow rowbtn" data-hact="xpOpen" data-id="${p.id}"><div class="name">${esc(p.name)}</div>${+p.budget?`<div class="small"><b>${money(t.spent)}</b> spent of ${money(+p.budget)} · <b class="${+p.budget-t.spent<0?"overdue":""}">${money(+p.budget-t.spent)}</b> ${+p.budget-t.spent<0?"over":"left"}</div><div class="muted small">${money(t.planned)} planned in presents${t.planned>+p.budget?` · ${money(t.planned-+p.budget)} over budget if all bought`:""}</div>`:`<div class="muted small">${money(t.planned)} planned · ${money(t.spent)} bought · tap to set a budget</div>`}</button></div>
+    ${+p.budget?budgetBar(t.spent,t.planned,+p.budget):""}
     ${its.map(i=>`<div class="todo${i.bought?" faded":""}"><button class="tick" data-hact="xiTick" data-id="${i.id}" aria-pressed="${!!i.bought}" aria-label="${i.bought?"Untick":"Bought"} ${esc(i.text)}">${TICK}</button>
       <button class="grow rowbtn" data-hact="xiOpen" data-id="${i.id}"><div class="name">${esc(i.text)}</div><div class="muted small">${i.bought?`Bought · ${money(itemCost(i))}${i.paid!==""&&i.paid!=null&&+i.paid!==+i.price?` (planned ${money(i.price)})`:""}`:`About ${money(i.price)}`}</div></button></div>`).join("")}
     <div class="row"><input class="grow" type="text" id="xiText-${p.id}" maxlength="80" placeholder="Present" aria-label="New present for ${esc(p.name)}"><input type="text" inputmode="decimal" id="xiPrice-${p.id}" placeholder="$" style="width:80px" aria-label="Rough price"><button class="btn" data-hact="xiAdd" data-p="${p.id}">Add</button></div></div>`;
@@ -2263,6 +2276,7 @@ function sheetXPerson(id){
   const p=D.xmas[id];if(!p||p.del)return null;const n=xmasItems().filter(i=>i.person===id).length;
   return`<div class="row"><h2 class="grow">Person</h2><button class="btn ghost" data-hact="close">Close</button></div>
   <label class="label" for="xpEName">Name</label><input type="text" id="xpEName" maxlength="60" value="${esc(p.name)}">
+  <label class="label" for="xpEBudget">Budget ($)</label><input type="text" inputmode="decimal" id="xpEBudget" value="${p.budget||""}" placeholder="Total to spend on ${esc(p.name)}">
   <div class="row" style="margin-top:14px"><button class="btn ghost danger" data-hact="xpDel" data-id="${id}">${S.confirmDel==="xp:"+id?`Tap again to delete${n?` (and ${plural(n,"present")})`:""}`:"Delete"}</button><button class="btn" data-hact="xpSave" data-id="${id}">Save</button></div>`;
 }
 function viewTodo(){
@@ -2449,6 +2463,7 @@ document.addEventListener("click",e=>{
     case"dayNav":S.dayView=addDays(S.dayView||S.today,+b.dataset.v);if(S.dayView<S.today)S.dayView=S.today;render(true);break;
     case"dayNow":S.dayView=S.today;render(true);break;
     case"dayPut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();toast(`${D.tasks[tid].name}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
+    case"dayOut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:null,block:null});refresh();toast(`${D.tasks[tid].name}: back to not planned`);break}
     case"dayMove":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();break}
     case"planDay":{const p=planOf(S.week,tid),d=+b.dataset.v;setPlan(S.week,tid,{day:p&&p.day===d?null:d});refresh();break}
     case"planWho":{const p=planOf(S.week,tid),cur=new Set(p?p.people:[]),pid=b.dataset.p;cur.has(pid)?cur.delete(pid):cur.add(pid);setPlan(S.week,tid,{people:[...cur]});refresh();break}
@@ -2503,7 +2518,7 @@ document.addEventListener("click",e=>{
     case"lsDel":{const id=b.dataset.id;if(S.confirmDel!=="ls:"+id){S.confirmDel="ls:"+id;drawSheet();break}
       S.confirmDel=null;const l=D.lists[id];put("lists",{...l,del:true});for(const i of listItems(id))put("lists",{...i,del:true});closeSheet();toast("Deleted");break}
     case"xpAdd":{const el=$("xpName"),t=el.value.trim();if(!t){el.focus();break}
-      put("xmas",{id:"xp-"+uid(),kind:"person",name:t,year:XYEAR(),created:Date.now()});render(true);const n=$("xpName");if(n)n.focus();break}
+      put("xmas",{id:"xp-"+uid(),kind:"person",name:t,budget:Math.max(0,parseFloat((($("xpBudget")||{}).value||"").replace(/[^\d.]/g,""))||0),year:XYEAR(),created:Date.now()});render(true);const n=$("xpName");if(n)n.focus();break}
     case"xiAdd":{const pid=b.dataset.p,el=$("xiText-"+pid),t=el.value.trim();if(!t){el.focus();break}
       put("xmas",{id:"xi-"+uid(),kind:"item",person:pid,text:t,price:numIn($("xiPrice-"+pid).value),paid:"",bought:"",year:XYEAR(),created:Date.now()});render(true);const n=$("xiText-"+pid);if(n)n.focus();break}
     case"xiTick":{const i=D.xmas[b.dataset.id];if(!i)break;const was=i.bought;put("xmas",{...i,bought:was?"":S.today});
@@ -2515,7 +2530,7 @@ document.addEventListener("click",e=>{
       put("xmas",{...i,text:t,price:numIn($("xiEPrice").value),paid:paidRaw===""?"":numIn(paidRaw),person:$("xiEPerson").value||i.person,bought:bought?(i.bought||S.today):""});closeSheet();toast("Saved");break}
     case"xiDel":{const id=b.dataset.id;if(S.confirmDel!=="xi:"+id){S.confirmDel="xi:"+id;drawSheet();break}
       const i=D.xmas[id];S.confirmDel=null;put("xmas",{...i,del:true});closeSheet();toast("Deleted",[{label:"Undo",fn:()=>{put("xmas",{...D.xmas[id],del:false});refresh()}}]);break}
-    case"xpSave":{const p=D.xmas[b.dataset.id],t=$("xpEName").value.trim();if(!t){$("xpEName").focus();break}put("xmas",{...p,name:t});closeSheet();toast("Saved");break}
+    case"xpSave":{const p=D.xmas[b.dataset.id],t=$("xpEName").value.trim();if(!t){$("xpEName").focus();break}put("xmas",{...p,name:t,budget:Math.max(0,parseFloat(($("xpEBudget").value||"").replace(/[^\d.]/g,""))||0)});closeSheet();toast("Saved");break}
     case"xpDel":{const id=b.dataset.id;if(S.confirmDel!=="xp:"+id){S.confirmDel="xp:"+id;drawSheet();break}
       S.confirmDel=null;const p=D.xmas[id];put("xmas",{...p,del:true});for(const i of xmasItems().filter(i=>i.person===id))put("xmas",{...i,del:true});closeSheet();toast("Deleted");break}
     case"tdAdd":{const el=$("tdText"),t=el.value.trim();if(!t){el.focus();break}
