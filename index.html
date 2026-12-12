@@ -44,7 +44,7 @@
         if(user&&access==="denied"){window.CALM_DENIED=user.email;userCb(null);return}
         window.CALM_DENIED="";
         userCb(user&&access!=="unknown"?{uid:user.uid,email:user.email}:null);
-        if(user&&access==="invited")setTimeout(()=>window.RT&&RT.connect(),0);
+        if(user&&access==="invited"){setTimeout(()=>window.RT&&RT.connect(),0);setTimeout(()=>window.CALM_INBOX&&CALM_INBOX(),800);setTimeout(()=>window.CALM_REM&&CALM_REM(),3000)}
       });
       return h;
     });
@@ -263,6 +263,18 @@ body.full .tile b { font-size:22px; }
 .status { background:var(--blue); border-radius:12px; padding:8px 12px; font-size:14px; }
 .empty { text-align:center; padding:26px 14px; display:flex; flex-direction:column; align-items:center; gap:8px; }
 @media (prefers-reduced-motion: reduce) { .progress div { transition:none; } }
+
+
+/* ---- home screen ---- */
+.home h1{font-size:30px;font-weight:900}
+.hsum{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;border:1px solid var(--line);cursor:pointer;color:var(--text);font:inherit;margin-bottom:12px}
+.hbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.hbar>div{height:100%;background:var(--purple-strong)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--hfill);color:var(--text);border:0;border-radius:22px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font:inherit;cursor:pointer}
+.tile:active{transform:scale(.98)}
+.tile .tname{display:block;font-size:19px;font-weight:900;color:var(--text)}.tile svg{color:var(--text)}.tile .tsub{display:block;font-size:13px;font-weight:700;color:var(--text);opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tile>span{width:100%;min-width:0}
+.topbar{display:flex;margin:0 0 6px}.homebtn{min-height:44px}
 
 /* ---- Routines (from Routine Hunter) ---- */
 #rt, #rt *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -589,8 +601,8 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.9.0";window.CALM_VERSION=VERSION,BETA=false;
-const S={tab:"Today",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
+const VERSION="0.11.0";window.CALM_VERSION=VERSION,BETA=false;
+const S={tab:"Home",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
 /* ---------- reading the data ---------- */
@@ -598,7 +610,7 @@ const habits=()=>Object.values(S.habits).sort((a,b)=>(a.created||"").localeCompa
 function daysOf(hid){const out={};for(const l of Object.values(S.logs))if(l.habit===hid)Object.assign(out,l.days);return out}
 let doneCache=null;
 function doneOf(hid){doneCache=doneCache||{};if(doneCache[hid])return doneCache[hid];const days=daysOf(hid);return doneCache[hid]=new Set(Object.keys(days).filter(d=>entryComplete(normEntry(days[d]))))}
-const touched=()=>{doneCache=null};
+const touched=()=>{doneCache=null;if(typeof remSchedule==="function")remSchedule()};
 const logId=(hid,day)=>`${hid}_${day.slice(0,4)}`;
 const isDone=(hid,day)=>doneOf(hid).has(day);
 const entryOf=(hid,day)=>{const l=S.logs[logId(hid,day)];return l?normEntry(l.days[day]):null};
@@ -652,17 +664,51 @@ function render(force){
   if(!force&&typingInView()){S.dirty=true;return}
   S.dirty=false;
   const sc=window.scrollY;
-  const sec=sections(),TABS=["Today","Routines","Habits","House","More"].filter(t=>(t!=="Today"&&t!=="Habits"||sec.habits)&&(t!=="Routines"||sec.routines));
-  if(!TABS.includes(S.tab)&&!["Stats","Comments"].includes(S.tab))S.tab=TABS[0];
-  const navOn=["Stats","Comments"].includes(S.tab)?"Habits":S.tab;
-  $("tabs").innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t}" ${t===navOn?'aria-current="page"':""}>${t}</button>`).join("");
-  document.querySelector("nav").hidden=!S.uid;
-  if(S.uid&&S.tab==="House"){if(!document.getElementById("hs")){$("view").innerHTML=`<div id="hswrap"></div>`;window.HS&&HS.mount($("hswrap"))}return}
-  if(S.uid&&S.tab==="Routines"){if(!document.getElementById("rt")){$("view").innerHTML=`<div class="head"><h1>Routines</h1></div><div id="rtwrap"></div>`;window.RT&&RT.mount($("rtwrap"))}return}
-  $("view").innerHTML=(S.uid?({Today:viewToday,Habits:viewHabits,Stats:viewStats,Comments:viewComments,More:viewMore})[S.tab]:viewSignIn)();
+  const sec=sections(),off=(sec.habits?[]:["Today","Habits","Stats","Comments"]).concat(sec.routines?[]:["Routines"]);
+  if(off.includes(S.tab)||!["Home","Today","Habits","Stats","Comments","Routines","House","Timer","More"].includes(S.tab))S.tab="Home";
+  $("tabs").innerHTML="";document.querySelector("nav").hidden=true;
+  const top=S.tab==="Home"?"":`<div class="topbar"><button class="btn ghost homebtn" data-act="goHome" aria-label="Back to home">‹ Home</button></div>`;
+  if(S.uid&&S.tab==="House"){if(!document.getElementById("hs")){$("view").innerHTML=top+`<div id="hswrap"></div>`;window.HS&&HS.mount($("hswrap"));if(S.houseTab&&window.HS){HS.open(S.houseTab)}}else if(S.houseTab&&window.HS)HS.open(S.houseTab);S.houseTab=null;return}
+  if(S.uid&&S.tab==="Routines"){if(!document.getElementById("rt")){$("view").innerHTML=top+`<div class="head"><h1>Routines</h1></div><div id="rtwrap"></div>`;window.RT&&RT.mount($("rtwrap"))}return}
+  $("view").innerHTML=(S.uid?top+({Home:viewHome,Today:viewToday,Habits:viewHabits,Stats:viewStats,Comments:viewComments,More:viewMore,Timer:viewTimer})[S.tab]():viewSignIn());
   if(S.tab==="Stats"){const h=$("heatScroll");if(h)h.scrollLeft=h.scrollWidth}
   window.scrollTo(0,sc);
 }
+/* ---------- home screen: one button per part of Calm ---------- */
+const ICONS={
+  today:'<path d="M20 6 9 17l-5-5"></path>',
+  routines:'<path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle>',
+  habits:'<path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>',
+  house:'<path d="M3 11 12 4l9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-5h4v5"></path>',
+  lists:'<rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path>',
+  xmas:'<rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M12 8v13M3 12h18"></path><path d="M12 8c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1z"></path>',
+  timer:'<circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M9 2h6"></path>',
+  more:'<circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle>'};
+const svgIcon=k=>`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+function todayCounts(){const due=[];for(const h of habits()){const st=dayState(h,doneOf(h.id),S.today);if(st&&st.due)due.push(h)}return{n:due.filter(h=>isDone(h.id,S.today)).length,of:due.length}}
+function nextRoutine(){try{if(!window.RT)return null;const st=RT.state,done=RT.doneToday().map(x=>x.toLowerCase());const wdN=new Date(S.today+"T12:00:00").getDay();
+  const left=st.routines.filter(r=>r.days&&r.days.includes(wdN)&&r.steps&&r.steps.length&&!done.includes(String(r.name).toLowerCase())).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
+  if(!left.length)return st.routines.length?"All done today":"Set up a routine";const r=left[0];
+  const t=r.time?new Date("2000-01-01T"+r.time).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(":00",""):"";return`${r.name}${t?" at "+t:""}`}catch(e){return null}}
+function viewHome(){
+  const sec=sections(),c=sec.habits?todayCounts():null,nr=sec.routines?nextRoutine():null,hs=window.HS&&HS.summary(),money=n=>"$"+Math.round(n).toLocaleString("en-AU");
+  const dateTxt=new Date(S.today+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"});
+  const tiles=[
+    sec.habits&&{k:"today",label:"Today",sub:c.of?`${c.n} of ${c.of} done`:"Nothing due",go:"Today",fill:0},
+    sec.routines&&{k:"routines",label:"Routines",sub:nr||"One step at a time",go:"Routines",fill:1},
+    sec.habits&&{k:"habits",label:"Habits",sub:"Stats and comments",go:"Habits",fill:2},
+    {k:"house",label:"House jobs",sub:hs?(hs.weekTotal?(hs.weekLeft?`${plural(hs.weekLeft,"job")} left this week`:"All done this week"):"Nothing due this week"):"Shared with your household",go:"House",sub2:"Week",fill:3},
+    {k:"lists",label:"Lists",sub:hs&&hs.listName?`${hs.listName}${hs.listLeft?` · ${hs.listLeft} left`:""}`:"Packing, projects",go:"House",sub2:"Lists",fill:4},
+    {k:"xmas",label:"Christmas",sub:hs&&hs.xmasN?`${money(hs.xmasLeft)} left to buy`:"Presents and totals",go:"House",sub2:"Christmas",fill:6},
+    {k:"timer",label:"Timer",sub:TM?`Running · ${mmss(TM.paused?TM.left:TM.end-Date.now())}`:"Meditate or focus",go:"Timer",fill:7},
+    {k:"more",label:"More",sub:"Settings and backup",go:"More",fill:5}].filter(Boolean);
+  return banner()+`<div class="home">
+   <div class="muted small" style="font-weight:700">${esc(dateTxt)}</div><h1 style="margin:2px 0 14px">Calm Hunter</h1>
+   ${c?`<button class="card hsum" data-act="tab" data-v="Today"><div class="row" style="justify-content:space-between;font-weight:800"><span>Today</span><span class="muted">${c.of?`${c.n} of ${plural(c.of,"habit")}`:"Nothing due"}</span></div>
+     <div class="hbar"><div style="width:${c.of?Math.round(c.n/c.of*100):0}%"></div></div>${nr?`<div class="muted small" style="font-weight:700">Next: ${esc(nr)}</div>`:""}</button>`:""}
+   <div class="tiles">${tiles.map(t=>`<button class="tile" style="--hfill:var(--h${t.fill});--hedge:var(--e${t.fill})" data-act="open" data-v="${t.go}" ${t.sub2?`data-sub="${t.sub2}"`:""}>${svgIcon(t.k)}<span><span class="tname">${t.label}</span><span class="tsub">${esc(t.sub)}</span></span></button>`).join("")}</div></div>`;
+}
+
 function banner(){
   if(S.blocked)return`<div class="status">${esc(S.blocked)}</div>`;
   return"";
@@ -675,7 +721,7 @@ function viewToday(){
   const n=due.filter(([h])=>isDone(h.id,d)).length,ex=extra.filter(([h])=>isDone(h.id,d)).length;
   let summary=due.length?`${n} of ${due.length} done${n===due.length?". All done!":""}`:"Nothing due";
   if(ex)summary+=`, plus ${ex} extra`;
-  let h=banner()+`<div class="head"><h1>${isToday?"Today":short(d)}</h1>${BETA?`<button class="beta" data-act="feedback">Beta</button>`:""}${addBtn()}</div>${backupNudge()}
+  let h=banner()+`<div class="head"><h1>${isToday?"Today":short(d)}</h1>${BETA?`<button class="beta" data-act="feedback">Beta</button>`:""}<button class="btn ghost" data-act="tab" data-v="Timer">${TM?"⏱ "+mmss(TM.paused?TM.left:TM.end-Date.now()):"Timer"}</button>${addBtn()}</div>${backupNudge()}
   <div class="row"><button class="btn ghost icon" data-act="shift" data-v="-1" aria-label="Previous day">‹</button>
    <input class="grow" id="jump" type="date" max="${S.today}" value="${d}" aria-label="Choose a date" data-change="jump">
    <button class="btn ghost icon" data-act="shift" data-v="1" aria-label="Next day" ${isToday?"disabled":""}>›</button>
@@ -822,7 +868,7 @@ const THEMES=[["calm","Calm","Cool, clear blues.",["#F0F5FA","#D5E6F4","#2D74AF"
 /* Shared Hunter theme names map onto this app's skins. Old skin names still work. */
 const SKIN_OF=k=>{const t=THEMES.find(x=>x[0]===k);if(t)return t[4];return ["lavender","midnight","business","sunny","winter","christmas"].includes(k)?k:"lavender"};
 const THEME_OF=k=>{if(THEMES.find(x=>x[0]===k))return k;const t=THEMES.find(x=>x[4]===k);return t?t[0]:"cosy"};
-const NEWS=[["0.9.0","House is in Calm: the week's jobs, the shared to-do list, Lists for things like packing, the Christmas list, tasks and history, all shared with your household. Choose which sections show in More, so someone who only wants House jobs can turn the rest off."],["0.8.0","Routines are in Calm. They move across from Routine Hunter on this device by themselves, then sync between your phone and laptop. A routine step or routine with the same name as a habit ticks that habit. Stats and Comments are now at the top of Habits."],["0.7.0","Calm Hunter is now one app. Habits come first: sign in once with Google for all the Hunter apps, and bring your Habit Hunter data in from a backup file. Routines, house jobs, lists and timers follow in the next updates."],["0.6.0","Sign in with Google. Your habits sync between your phone and laptop, work offline, and stay safe when you clear your browser."],["0.5.0","Runs on its own as an installable app, with everything stored on your phone. Themes, backup and restore, quick-start habits, and a beta feedback box."],
+const NEWS=[["0.11.0","A home screen with a button for each part of Calm, showing where things are up to. Each part has a Home button, and your phone's back gesture goes home too. Behind the scenes, Calm is ready for reminders from a future Android app."],["0.10.0","Timers: meditation (with a count-in and start, halfway and end sounds) and pomodoro. A finished meditation adds its minutes to your meditate habit. Calm can now be told by your other Hunter apps when you've done something, and ticks the habit with the same name."],["0.9.0","House is in Calm: the week's jobs, the shared to-do list, Lists for things like packing, the Christmas list, tasks and history, all shared with your household. Choose which sections show in More, so someone who only wants House jobs can turn the rest off."],["0.8.0","Routines are in Calm. They move across from Routine Hunter on this device by themselves, then sync between your phone and laptop. A routine step or routine with the same name as a habit ticks that habit. Stats and Comments are now at the top of Habits."],["0.7.0","Calm Hunter is now one app. Habits come first: sign in once with Google for all the Hunter apps, and bring your Habit Hunter data in from a backup file. Routines, house jobs, lists and timers follow in the next updates."],["0.6.0","Sign in with Google. Your habits sync between your phone and laptop, work offline, and stay safe when you clear your browser."],["0.5.0","Runs on its own as an installable app, with everything stored on your phone. Themes, backup and restore, quick-start habits, and a beta feedback box."],
   ["0.4.0","Full-screen stats with a landscape layout."],["0.3.0","Daily goals: number of times or minutes, split across sessions. Ten colours."],
   ["0.2.0","Rebuilt for phones."],["0.1.0","First prototype."]];
 function daysSince(iso){return iso?diffDays(S.today,iso.slice(0,10)):null}
@@ -848,7 +894,7 @@ function viewMore(){
   const since=daysSince(S.settings.lastBackup);
   return banner()+`<div class="head"><h1>More</h1>${BETA?`<span class="beta">Beta ${VERSION}</span>`:""}</div>
   <div class="card"><h2>Sections</h2><div class="muted small" style="margin-top:4px">Choose what shows on this device. House is always there.</div>
-   <div class="actions"><button class="btn ${sections().habits?"":"ghost"}" data-act="secToggle" data-v="habits">Habits ${sections().habits?"on":"off"}</button><button class="btn ${sections().routines?"":"ghost"}" data-act="secToggle" data-v="routines">Routines ${sections().routines?"on":"off"}</button></div></div>
+   <div class="actions"><button class="btn ${sections().habits?"":"ghost"}" data-act="secToggle" data-v="habits">Habits ${sections().habits?"on":"off"}</button><button class="btn ${sections().routines?"":"ghost"}" data-act="secToggle" data-v="routines">Routines ${sections().routines?"on":"off"}</button></div></div>${remCard()}
   ${BETA?`<div class="card"><h2>Beta feedback</h2><div class="muted small" style="margin-top:4px">Found a bug, got confused, or have an idea? Write it here as you go, then send them all to Andrew.</div>
     <div class="actions"><button class="btn pink" data-act="feedback">Write feedback</button>${S.feedback.length?`<button class="btn ghost" data-act="fbSend">Send ${plural(S.feedback.length,"note")}</button>`:""}</div>
     ${S.feedback.length?`<div class="list" style="margin-top:10px">${S.feedback.slice().reverse().map((f,i)=>`<div class="fb"><div class="muted small">${esc(f.type)} · ${nice(f.date)}${f.sent?" · Sent":""}</div>${esc(f.text)}</div>`).join("")}</div>
@@ -1003,8 +1049,23 @@ const A={
     if(!done){try{await navigator.clipboard.writeText(text);toast("Copied. Paste it into a message or email to Andrew.");done=true}catch(e){toast("Couldn't share or copy here.")}}
     if(done){S.feedback=S.feedback.map(f=>({...f,sent:true}));persist();render(true)}},
   fbClear(){S.feedback=S.feedback.filter(f=>!f.sent);persist();render(true)},
+  tmMode(el){const t=tmSettings();t.mode=el.dataset.v;tmSave(t);render(true)},
+  tmMins(el){const t=tmSettings();t.med.mins=+el.dataset.v;tmSave(t);render(true)},
+  tmHear(el){playSound(el.dataset.v)},
+  tmStart(){playSound("none");try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}tmStart()},
+  tmPause(){if(!TM)return;if(TM.paused){TM.end=Date.now()+TM.left;TM.paused=false;tmWake(true)}else{TM.left=TM.end-Date.now();TM.paused=true}render(true)},
+  tmSkip(){if(!TM)return;if(TM.i+1<TM.phases.length){tmEnter(TM.i+1);render(true)}else tmFinish(true)},
+  tmStop(){if(TM)tmFinish(false)},
+  remAll(){const r=remSettings();r.on=!r.on;remSave(r);remSchedule();render(true)},
+  remOne(el){const r=remSettings(),it=r.items.find(i=>i.k===el.dataset.v);if(it){it.on=!it.on;remSave(r);remSchedule();render(true)}},
+  async remTest(){const L=LN();if(!L)return;try{let p=await L.requestPermissions();if(p.display!=="granted"){toast("Notifications are turned off for Calm in your phone's settings.");return}
+    try{await L.createChannel({id:"calm-reminders",name:"Reminders",importance:4,visibility:1,vibration:true})}catch(e){}
+    await L.schedule({notifications:[{id:9,title:"Calm Hunter",body:"Test reminder. Reminders are working.",schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true},channelId:"calm-reminders"}]});toast("Test reminder in 10 seconds.")}catch(e){toast("Couldn't set a reminder: "+(e.message||e))}},
+  remExact(){remExact()},
+  open(el){const v=el.dataset.v;closeEditor();S.logging=null;S.houseTab=el.dataset.sub||null;S.tab=v;try{history.pushState({calm:v},"")}catch(e){}window.scrollTo(0,0);render(true)},
+  goHome(){closeEditor();S.logging=null;if(history.state&&history.state.calm){history.back();return}S.tab="Home";window.scrollTo(0,0);render(true)},
   secToggle(el){const k=el.dataset.v;setSection(k,!sections()[k])},
-  tab(el){closeEditor();S.logging=null;S.tab=el.dataset.v;window.scrollTo(0,0);render(true)},
+  tab(el){closeEditor();S.logging=null;if(S.tab==="Home"&&el.dataset.v!=="Home"){try{history.pushState({calm:el.dataset.v},"")}catch(e){}}S.tab=el.dataset.v;window.scrollTo(0,0);render(true)},
   add(){closeEditor();render(true);habitForm()},
   shift(el){closeEditor();S.logging=null;const d=addDays(S.day,+el.dataset.v);S.day=d>S.today?S.today:d;render(true)},
   jumpToday(){closeEditor();S.day=S.today;render(true)},
@@ -1104,6 +1165,160 @@ setInterval(rollDay,30000);
 
 
 
+
+/* ---------- ticking a habit from anywhere (routines, timers, other Hunter apps) ---------- */
+const habitNamed=name=>{const n=String(name||"").trim().toLowerCase();return habits().find(h=>String(h.name).trim().toLowerCase()===n)||null};
+function tickHabit(h,day,minutes){
+  if(h.goalType==="minutes"){const m=Math.max(1,Math.round(+minutes||0));if(!minutes)return false;logSession(h,day,m);return true}
+  if(h.goalType==="times"){logSession(h,day,1);return true}
+  if(isDone(h.id,day))return false;setDone(h.id,day,true);return true;
+}
+/* Other apps (Gym, Riff, Spine) drop a note in your inbox; Calm ticks the habit with the same name. */
+let inboxStop=null;
+window.CALM_INBOX=function(){
+  const h=window.HUNTER;if(!h||!h.user||inboxStop)return;const F=h.F;
+  const col=F.collection(h.db,"users",h.user.uid,"apps","calm","inbox");
+  let wait=0;const seen=new Set();
+  inboxStop=F.onSnapshot(col,snap=>{
+    const go=()=>{if(!Object.keys(S.habits).length&&wait++<10){setTimeout(go,500);return}
+      const done=[],missing=new Set();
+      snap.docs.forEach(d=>{if(seen.has(d.id))return;seen.add(d.id);const x=d.data()||{},hb=habitNamed(x.habit);
+        if(hb){if(tickHabit(hb,x.date||S.today,x.minutes))done.push(hb.name)}else if(x.habit)missing.add(x.habit);
+        F.deleteDoc(d.ref).catch(()=>{})});
+      if(done.length){toast(`Ticked ${[...new Set(done)].join(", ")} from your other apps.`);if(S.tab!=="Routines"&&S.tab!=="House")render()}
+      if(missing.size)toast(`Make a habit called "${[...missing][0]}" and Calm will tick it for you next time.`);
+    };
+    if(snap.docs.length)go();
+  },()=>{});
+};
+
+/* ---------- timers: meditation and pomodoro ---------- */
+const SOUNDS={none:"None",bell:"Bell",bowl:"Singing bowl",chime:"Chime",wood:"Wood block"};
+let AC=null;
+function playSound(k){
+  if(!k||k==="none")return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime,out=AC.createGain();out.connect(AC.destination);out.gain.value=.5;
+    const tone=(f,start,dur,type="sine",vol=1)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t+start);g.gain.linearRampToValueAtTime(vol,t+start+.01);g.gain.exponentialRampToValueAtTime(.0001,t+start+dur);o.connect(g);g.connect(out);o.start(t+start);o.stop(t+start+dur+.05)};
+    if(k==="bell"){tone(880,0,2.5);tone(1760,0,1.2,"sine",.3)}
+    else if(k==="bowl"){tone(220,0,6,"sine",.9);tone(441,0,4.5,"sine",.35);tone(663,0,3,"sine",.15)}
+    else if(k==="chime"){tone(784,0,1.6);tone(988,.25,1.6);tone(1175,.5,2.2)}
+    else if(k==="wood"){tone(1200,0,.12,"square",.4);tone(800,.18,.12,"square",.4)}
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(k==="wood"?80:[200,100,200])}catch(e){}
+}
+const TM_DEF={mode:"meditation",med:{mins:10,countIn:true,start:"bowl",middle:"chime",end:"bell",habit:""},pom:{work:25,short:5,long:15,every:4,blocks:8,sound:"chime"}};
+function tmSettings(){try{const x=JSON.parse(localStorage.getItem("calm.timer")||"{}");return{mode:x.mode||TM_DEF.mode,med:{...TM_DEF.med,...(x.med||{})},pom:{...TM_DEF.pom,...(x.pom||{})}}}catch(e){return JSON.parse(JSON.stringify(TM_DEF))}}
+function tmSave(t){try{localStorage.setItem("calm.timer",JSON.stringify(t))}catch(e){}}
+let TM=null,tmTick=null,tmLock=null;
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+async function tmWake(on){try{if(on&&"wakeLock"in navigator&&!tmLock){tmLock=await navigator.wakeLock.request("screen");tmLock.addEventListener("release",()=>{tmLock=null})}else if(!on&&tmLock){await tmLock.release();tmLock=null}}catch(e){}}
+function tmPhases(cfg){
+  if(cfg.mode==="meditation"){const p=[];if(cfg.med.countIn)p.push({k:"count",label:"Get comfortable",ms:10000});p.push({k:"med",label:"Meditate",ms:cfg.med.mins*60000});return p}
+  const p=[];for(let i=1;i<=cfg.pom.blocks;i++){p.push({k:"work",label:`Work ${i} of ${cfg.pom.blocks}`,ms:cfg.pom.work*60000});if(i<cfg.pom.blocks)p.push(i%cfg.pom.every===0?{k:"long",label:"Long break",ms:cfg.pom.long*60000}:{k:"short",label:"Short break",ms:cfg.pom.short*60000})}return p;
+}
+function tmStart(){
+  const cfg=tmSettings();TM={cfg,phases:tmPhases(cfg),i:0,end:0,left:0,paused:false,halfDone:false,started:Date.now()};
+  tmEnter(0);tmWake(true);clearInterval(tmTick);tmTick=setInterval(tmLoop,250);render(true);
+}
+function tmEnter(i){
+  TM.i=i;const p=TM.phases[i];TM.end=Date.now()+p.ms;TM.halfDone=false;
+  if(TM.cfg.mode==="meditation"){if(p.k==="med")playSound(TM.cfg.med.start)}else if(i>0)playSound(TM.cfg.pom.sound);
+}
+function tmLoop(){
+  if(!TM||TM.paused)return;const p=TM.phases[TM.i],left=TM.end-Date.now();
+  const el=document.getElementById("tmClock");if(el)el.textContent=mmss(left);
+  const bar=document.getElementById("tmBar");if(bar)bar.style.width=`${Math.min(100,100*(1-left/p.ms))}%`;
+  if(TM.cfg.mode==="meditation"&&p.k==="med"&&!TM.halfDone&&left<=p.ms/2){TM.halfDone=true;playSound(TM.cfg.med.middle)}
+  if(left<=0){if(TM.i+1<TM.phases.length){tmEnter(TM.i+1);render(true)}else tmFinish(true)}
+}
+function tmFinish(complete){
+  clearInterval(tmTick);tmTick=null;tmWake(false);
+  const cfg=TM.cfg;let msg=complete?"Done.":"Stopped.";
+  if(cfg.mode==="meditation"){
+    if(complete)playSound(cfg.med.end);
+    const ph=TM.phases.find(p=>p.k==="med"),idx=TM.phases.indexOf(ph);
+    const mins=complete?cfg.med.mins:(TM.i===idx?Math.floor((ph.ms-(TM.end-Date.now()))/60000):0);
+    const h=cfg.med.habit?S.habits[cfg.med.habit]:habits().find(x=>/meditat/i.test(x.name));
+    if(h&&!h.deleted&&mins>0&&tickHabit(h,S.today,mins))msg+=` ${plural(mins,"minute")} added to ${h.name}.`;
+  }else if(complete)playSound(cfg.pom.sound);
+  TM=null;toast(msg);render(true);
+}
+function viewTimer(){
+  const cfg=tmSettings(),opt=(sel)=>Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${v}</option>`).join("");
+  let h=banner()+`<div class="head"><h1>Timer</h1><button class="btn ghost" data-act="tab" data-v="Today">Done</button></div>`;
+  if(TM){const p=TM.phases[TM.i],left=TM.paused?TM.left:TM.end-Date.now();
+    return h+`<div class="card" style="text-align:center;padding:28px 18px"><div class="muted">${esc(p.label)}</div>
+      <div id="tmClock" style="font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;margin:8px 0">${mmss(left)}</div>
+      <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="tmBar" style="height:100%;width:${Math.min(100,100*(1-left/p.ms))}%;background:var(--purple-strong)"></div></div>
+      <div class="actions" style="justify-content:center;margin-top:18px"><button class="btn" data-act="tmPause">${TM.paused?"Resume":"Pause"}</button>${TM.cfg.mode==="pomodoro"?`<button class="btn ghost" data-act="tmSkip">Skip</button>`:""}<button class="btn ghost" data-act="tmStop">Stop</button></div>
+      <div class="muted small" style="margin-top:12px">Keep Calm open: the screen stays on while the timer runs.</div></div>`}
+  const seg=`<div class="row" style="margin-bottom:10px"><button class="btn ${cfg.mode==="meditation"?"":"ghost"}" style="flex:1" data-act="tmMode" data-v="meditation">Meditation</button><button class="btn ${cfg.mode==="pomodoro"?"":"ghost"}" style="flex:1" data-act="tmMode" data-v="pomodoro">Pomodoro</button></div>`;
+  if(cfg.mode==="meditation"){const m=cfg.med,hs=habits();
+    h+=seg+`<div class="card"><h2>Meditation</h2>
+      <label class="field"><span class="label">Minutes</span><div class="row">${[5,10,15,20,30].map(n=>`<button class="btn ${m.mins===n?"":"ghost"}" data-act="tmMins" data-v="${n}">${n}</button>`).join("")}<input id="tmMinsIn" type="number" min="1" max="180" value="${m.mins}" style="width:80px" data-tm="med.mins"></div></label>
+      <label class="field"><span class="label">10-second count-in</span><select data-tm="med.countIn"><option value="1" ${m.countIn?"selected":""}>On</option><option value="0" ${m.countIn?"":"selected"}>Off</option></select></label>
+      ${[["start","Start sound"],["middle","Halfway sound"],["end","End sound"]].map(([k,l])=>`<label class="field"><span class="label">${l}</span><div class="row"><select style="flex:1" data-tm="med.${k}">${opt(m[k])}</select><button class="btn ghost" data-act="tmHear" data-v="${m[k]}">Play</button></div></label>`).join("")}
+      <label class="field"><span class="label">Add the minutes to</span><select data-tm="med.habit"><option value="">${hs.find(x=>/meditat/i.test(x.name))?"The habit with \"meditate\" in its name":"Don't log it"}</option>${hs.map(x=>`<option value="${x.id}" ${m.habit===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <div class="actions"><button class="btn" data-act="tmStart">Start</button></div></div>`;
+  }else{const p=cfg.pom,num=(k,l,min,max)=>`<label class="field"><span class="label">${l}</span><input type="number" min="${min}" max="${max}" value="${p[k]}" data-tm="pom.${k}"></label>`;
+    const total=p.blocks*p.work+(p.blocks-1-Math.floor((p.blocks-1)/p.every))*p.short+Math.floor((p.blocks-1)/p.every)*p.long;
+    h+=seg+`<div class="card"><h2>Pomodoro</h2>${num("work","Work (minutes)",1,180)}${num("short","Short break (minutes)",1,60)}${num("long","Long break (minutes)",1,120)}${num("every","Work blocks before a long break",1,12)}${num("blocks","Work blocks in total",1,24)}
+      <label class="field"><span class="label">Sound between blocks</span><div class="row"><select style="flex:1" data-tm="pom.sound">${opt(p.sound)}</select><button class="btn ghost" data-act="tmHear" data-v="${p.sound}">Play</button></div></label>
+      <div class="muted small">About ${Math.floor(total/60)?`${Math.floor(total/60)} h `:""}${total%60} min in all.</div>
+      <div class="actions"><button class="btn" data-act="tmStart">Start</button></div></div>`;
+  }
+  return h;
+}
+document.addEventListener("change",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.tm;if(!k)return;const[g,f]=k.split("."),t=tmSettings();let v=e.target.value;
+  if(f==="countIn")v=v==="1";else if(["mins","work","short","long","every","blocks"].includes(f))v=Math.max(1,Math.min(+e.target.max||999,parseInt(v,10)||1));
+  t[g][f]=v;tmSave(t);render(true)});
+
+/* ---------- reminders (Android app only: scheduled on the phone itself) ---------- */
+const NATIVE=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const REM_DEF={on:true,items:[
+  {k:"morning",on:true,t:"06:05",title:"Morning routine",body:"Time for your morning routine.",skip:"morning"},
+  {k:"evening",on:true,t:"19:00",title:"Evening routine",body:"Time for your evening routine.",skip:"evening"},
+  {k:"habits",on:true,t:"21:30",title:"Habits",body:"Have you updated your habits today?",skip:"habits"}]};
+function remSettings(){try{const x=JSON.parse(localStorage.getItem("calm.reminders")||"null");if(!x)return JSON.parse(JSON.stringify(REM_DEF));
+  return{on:x.on!==false,items:REM_DEF.items.map(d=>({...d,...((x.items||[]).find(i=>i.k===d.k)||{})}))}}catch(e){return JSON.parse(JSON.stringify(REM_DEF))}}
+function remSave(r){try{localStorage.setItem("calm.reminders",JSON.stringify(r))}catch(e){}}
+function remAlreadyDone(kind){
+  if(kind==="habits"){const due=habits().filter(h=>{const st=dayState(h,doneOf(h.id),S.today);return st&&st.due});return due.length>0&&due.every(h=>isDone(h.id,S.today))}
+  if(!window.RT)return false;const done=RT.doneToday().map(n=>n.toLowerCase());return done.some(n=>n.includes(kind));
+}
+let remT=null,remChannel=false;
+function remSchedule(){clearTimeout(remT);remT=setTimeout(remScheduleNow,1500)}
+async function remScheduleNow(){
+  const L=LN();if(!NATIVE()||!L)return;
+  try{
+    const pend=await L.getPending();if(pend&&pend.notifications&&pend.notifications.length)await L.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const r=remSettings();if(!r.on)return;
+    let p=await L.checkPermissions();if(p.display!=="granted")p=await L.requestPermissions();if(p.display!=="granted")return;
+    if(!remChannel){try{await L.createChannel({id:"calm-reminders",name:"Reminders",description:"Routine and habit reminders",importance:4,visibility:1,vibration:true})}catch(e){}remChannel=true}
+    const list=[],now=Date.now();
+    for(let d=0;d<14;d++){const day=addDays(S.today,d);
+      r.items.forEach((it,k)=>{if(!it.on)return;const[hh,mm]=String(it.t||"").split(":").map(Number);if(!(hh>=0&&mm>=0))return;
+        const at=new Date(+day.slice(0,4),+day.slice(5,7)-1,+day.slice(8,10),hh,mm,0);if(at.getTime()<=now+30000)return;
+        if(d===0&&remAlreadyDone(it.skip))return;
+        list.push({id:(d+1)*10+k,title:it.title,body:it.body,schedule:{at,allowWhileIdle:true},channelId:"calm-reminders",extra:{tab:it.k==="habits"?"Today":"Routines"}})})}
+    if(list.length)await L.schedule({notifications:list});
+  }catch(e){console.warn("reminders",e)}
+}
+async function remExact(){const L=LN();if(!L)return;try{const x=await L.checkExactNotificationSetting();if(x.exact_alarm!=="granted")await L.changeExactNotificationSetting()}catch(e){}}
+function remCard(){
+  if(!NATIVE())return`<div class="card"><h2>Reminders</h2><div class="muted small" style="margin-top:4px">Reminders come from the Calm Hunter Android app on your phone. Everything else works the same here.</div></div>`;
+  const r=remSettings();
+  return`<div class="card"><h2>Reminders</h2><div class="muted small" style="margin-top:4px">Sent by your phone at these times. A reminder is skipped if you've already done that routine, or ticked all of today's habits.</div>
+   <div class="actions"><button class="btn ${r.on?"":"ghost"}" data-act="remAll">${r.on?"Reminders on":"Reminders off"}</button></div>
+   ${r.items.map(it=>`<div class="row" style="margin-top:8px"><button class="btn ${it.on?"":"ghost"}" style="flex:1" data-act="remOne" data-v="${it.k}">${esc(it.title)}</button><input type="time" value="${esc(it.t)}" data-rem="${it.k}" style="width:120px" aria-label="${esc(it.title)} time"></div>`).join("")}
+   <div class="actions"><button class="btn ghost" data-act="remTest">Send a test in 10 seconds</button><button class="btn ghost" data-act="remExact">Allow on-time reminders</button></div></div>`;
+}
+document.addEventListener("change",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.rem;if(!k)return;const r=remSettings(),it=r.items.find(i=>i.k===k);if(it&&e.target.value){it.t=e.target.value;remSave(r);remSchedule();toast(`${it.title} at ${e.target.value}.`)}});
+window.addEventListener("routine-saved",remSchedule);
+window.CALM_REM=function(){if(!NATIVE())return;remSchedule();const L=LN();if(L&&!window.__remTap){window.__remTap=1;try{L.addListener("localNotificationActionPerformed",a=>{const t=a&&a.notification&&a.notification.extra&&a.notification.extra.tab;if(t&&S.uid){S.tab=t;render(true)}})}catch(e){}}};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")remSchedule()});
 /* ---------- which sections show (e.g. Caitlin may only want House) ---------- */
 function sections(){try{return Object.assign({habits:true,routines:true},JSON.parse(localStorage.getItem("calm.sections")||"{}"))}catch(e){return{habits:true,routines:true}}}
 function setSection(k,v){const s=sections();s[k]=v;try{localStorage.setItem("calm.sections",JSON.stringify(s))}catch(e){}render(true)}
@@ -1111,11 +1326,13 @@ function setSection(k,v){const s=sections();s[k]=v;try{localStorage.setItem("cal
 /* When a routine step (or a whole routine) is done today and a habit has the same name, the habit is ticked. */
 function routineTicks(){try{
   if(!S.uid||!window.RT)return;const names=new Set(RT.doneToday().map(n=>n.trim().toLowerCase()));if(!names.size)return;
-  let n=0;for(const h of habits()){if(h.goalType==="minutes"||h.goalType==="times"&&+h.goalAmount>1)continue;
-    if(names.has(String(h.name).trim().toLowerCase())&&!isDone(h.id,S.today)){setDone(h.id,S.today,true);n++}}
+  let n=0;for(const h of habits()){if(h.goalType==="minutes"||h.goalType==="times")continue;
+    if(names.has(String(h.name).trim().toLowerCase())&&tickHabit(h,S.today))n++}
   if(n){toast(`Ticked ${plural(n,"habit")} from your routine.`);if(S.tab!=="Routines")render()}
 }catch(e){console.warn(e)}}
 window.addEventListener("routine-saved",()=>setTimeout(routineTicks,50));
+window.addEventListener("popstate",()=>{if(S.tab!=="Home"){closeEditor();S.tab="Home";render(true)}});
+window.addEventListener("house-ready",()=>{if(S.tab==="Home")render()});
 /* ---------- starting up ---------- */
 async function start(){
   try{const t=localStorage.getItem("hunter.theme");if(t)S.settings.theme=t}catch(e){}
@@ -2290,7 +2507,7 @@ async function lookupHouse(){
 }
 function attach(hid){
   detach();S.hid=hid;let gotH=false,gotD=false;
-  const ready=()=>{if(gotH&&gotD&&S.auth!=="ready"){S.auth="ready";S.tab="Week";render(true);return true}return false};
+  const ready=()=>{if(gotH&&gotD&&S.auth!=="ready"){S.auth="ready";S.tab=S.pendingTab||"Week";render(true);try{window.dispatchEvent(new Event("house-ready"))}catch(e){}return true}return false};
   const lost=e=>{detach();if(!S.user)return;S.auth=e&&e.code==="permission-denied"?"noHouse":"error";S.err=S.auth==="error"?((e&&e.message)||""):"";render(true)};
   unsub.push(FB.watchHousehold(hid,h=>{
     if(!h||!(h.members||[]).includes(S.user.email)){lost({code:"permission-denied"});return}
@@ -2330,7 +2547,10 @@ window.HS={
   mount(el){el.innerHTML='<div id="hs"><div id="h_tabs" class="h-tabs"></div><div id="h_view"></div><div id="h_sheet" hidden></div><div id="h_toast" role="status" hidden></div><input type="file" id="h_import" accept="application/json,.json" hidden></div>';render(true)},
   boot(fbx){if(!FB)boot(fbx)},
   get ready(){return S.auth==="ready"},
-  totals:()=>({open:openTodos().length})
+  totals:()=>({open:openTodos().length}),
+  open(tab){S.tab=tab;S.pendingTab=tab;render(true)},
+  summary(){if(S.auth!=="ready")return null;try{const w=weekItems(monday(S.today)),x=xmasTotals(xmasItems()),l=curList(),li=l?listItems(l.id):[];
+    return{weekLeft:w.due.length,weekTotal:w.due.length+w.done.length,todos:openTodos().length,xmasLeft:x.left,xmasN:x.n,listName:l?l.name:"",listLeft:li.filter(i=>!i.done).length,listN:li.length}}catch(e){return null}}
 };
 
 })();

@@ -1,5 +1,5 @@
 /* Calm Hunter offline support: always try for the newest version, fall back to the saved copy offline. */
-const CACHE="calm-hunter-0.9.0";
+const CACHE="calm-hunter-0.11.0";
 const FILES=["./","index.html","privacy.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png",
  "fonts/nunito-400.woff2","fonts/nunito-600.woff2","fonts/nunito-700.woff2","fonts/nunito-800.woff2","fonts/nunito-900.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
