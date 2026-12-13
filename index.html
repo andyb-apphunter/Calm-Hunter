@@ -608,7 +608,7 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.14.0";window.CALM_VERSION=VERSION,BETA=false;
+const VERSION="0.15.0";window.CALM_VERSION=VERSION,BETA=false;
 const S={tab:"Home",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
@@ -1990,15 +1990,17 @@ function viewDay(){
    <span class="range">${new Date(d+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}</span>
    <button class="btn ghost icon" data-hact="dayNav" data-v="1" aria-label="Next day">›</button>${isToday?"":`<button class="btn blue slim" data-hact="dayNow">Today</button>`}</div>`;
   const total=mine.length+doneToday.length;
-  h+=`<div class="muted small">${total?`${doneToday.length} of ${plural(total,"job")} done`:"Nothing planned yet. Put jobs into a block below."}</div>`;
-  const block=(key,label,icon)=>{const items=mine.filter(it=>(it.p.block||null)===key);
-    return`<div class="label section"><span>${icon} ${label}</span><span>${items.length?plural(items.length,"job"):""}</span></div>`+
-      (items.length?items.map(it=>rowDay(it,isToday,key)).join(""):`<div class="card empty muted small">Nothing in this block.</div>`);};
+  const tdN=openTodos().filter(x=>x.planDay===d&&x.block).length;
+  h+=`<div class="muted small">${total?`${doneToday.length} of ${plural(total,"job")} done${tdN?` · ${plural(tdN,"to-do")} planned`:""}`:tdN?`${plural(tdN,"to-do")} planned`:"Nothing planned yet. Put jobs and to-dos into a block below."}</div>`;
+  const tdAll=openTodos(),tdPlan=tdAll.filter(x=>x.planDay===d&&x.block),tdLoose=tdAll.filter(x=>!x.planDay||x.planDay<S.today||!x.block);
+  const block=(key,label,icon)=>{const items=mine.filter(it=>(it.p.block||null)===key),tds=tdPlan.filter(x=>x.block===key),n=items.length+tds.length;
+    return`<div class="label section"><span>${icon} ${label}</span><span>${n?plural(n,"item"):""}</span></div>`+
+      (n?items.map(it=>rowDay(it,isToday,key)).join("")+tds.map(x=>rowTodoDay(x,isToday,key)).join(""):`<div class="card empty muted small">Nothing in this block.</div>`);};
   h+=block("am","Morning","☀️")+block("pm","Afternoon","🌇");
   const anyTime=mine.filter(it=>!it.p.block);
   if(anyTime.length)h+=`<div class="label section"><span>🕑 Any time</span><span>${plural(anyTime.length,"job")}</span></div>`+anyTime.map(it=>rowDay(it,isToday,null)).join("");
-  const td=openTodos().filter(x=>x.due&&x.due<=d);
-  if(td.length)h+=`<div class="label section"><span>📝 To-dos due</span><span>${td.length}</span></div>`+td.map(rowTodo).join("");
+  if(tdLoose.length)h+=`<div class="label section"><span>📝 To-dos, not planned</span><span>${tdLoose.length}</span></div>
+   <div class="muted small">Tap ☀️ or 🌇 to put a to-do into ${isToday?"today":"this day"}.</div>`+tdLoose.map(x=>rowTodoLoose(x)).join("");
   if(loose.length)h+=`<div class="label section"><span>Due this week, not planned</span><span>${loose.length}</span></div>
    <div class="muted small">Tap ☀️ or 🌇 to put a job into ${isToday?"today":"this day"}.</div>`+loose.sort((a,b)=>(a.r.due||"9999").localeCompare(b.r.due||"9999")).map(it=>rowLoose(it,d)).join("");
   if(doneToday.length)h+=`<div class="label section"><span>Done</span><span>${doneToday.length}</span></div>`+doneToday.map(rowDone).join("");
@@ -2013,6 +2015,20 @@ function rowDay(it,canTick,cur){
    <button class="btn ghost slim" data-hact="dayOut" data-t="${t.id}" aria-label="Take ${esc(t.name)} out of the plan">✕</button>
   </div></div>`;
 }
+function tdBits(x){const b=[];if(x.due){const n=diffDays(x.due,S.today);b.push(`<span class="${n<0?"warn":n<=2?"due":""}">${n<0?`Overdue ${plural(-n,"day")}`:n===0?"Due today":n===1?"Due tomorrow":`Due ${short(x.due)}`}</span>`)}return b.length?`<div class="muted small">📝 To-do · ${b.join(" · ")}</div>`:`<div class="muted small">📝 To-do</div>`}
+function rowTodoDay(x,canTick,cur){
+  return`<div class="card c7"><div class="row">
+   ${canTick?`<button class="tick" data-hact="tdTick" data-id="${x.id}" aria-pressed="false" aria-label="Tick off ${esc(x.text)}">${TICK}</button>`:`<span class="dot" aria-hidden="true"></span>`}
+   <button class="grow rowbtn" data-hact="tdOpen" data-id="${x.id}"><div class="name">${esc(x.text)}</div>${tdBits(x)}</button>
+   <button class="btn ghost slim" data-hact="tdDayMove" data-id="${x.id}" data-v="${cur==="am"?"pm":"am"}" aria-label="Move to ${cur==="am"?"afternoon":"morning"}">${cur==="am"?"→ 🌇":"→ ☀️"}</button>
+   <button class="btn ghost slim" data-hact="tdDayOut" data-id="${x.id}" aria-label="Take ${esc(x.text)} out of the plan">✕</button>
+  </div></div>`;}
+function rowTodoLoose(x){
+  return`<div class="card c7"><div class="row">
+   <button class="grow rowbtn" data-hact="tdOpen" data-id="${x.id}"><div class="name">${esc(x.text)}</div>${tdBits(x)}</button>
+   <button class="btn ghost slim" data-hact="tdDayPut" data-id="${x.id}" data-v="am" aria-label="Put ${esc(x.text)} in the morning">☀️</button>
+   <button class="btn ghost slim" data-hact="tdDayPut" data-id="${x.id}" data-v="pm" aria-label="Put ${esc(x.text)} in the afternoon">🌇</button>
+  </div></div>`;}
 function rowLoose(it,d){
   const{t}=it,c=catOf(t.cat)[2],[st,cls]=statusOf(t);
   return`<div class="card c${c}"><div class="row">
@@ -2042,8 +2058,9 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const TABS_ALL=["Today","Week","To-do","Lists","Christmas","Tasks","History","Settings","About"];
 const showXmas=()=>{const m=+S.today.slice(5,7);return m>=10||xmasItems().some(i=>!i.bought)};
 const TABS_NOW=()=>TABS_ALL.filter(t=>t!=="Christmas"||showXmas());
-const VERSION="2.5.0";
+const VERSION="2.6.0";
 const CHANGES=[
+ ["2.6.0","13 Dec 2026",["Day plan: to-dos can go into the morning or afternoon block too"]],
  ["2.5.0","13 Dec 2026",["Christmas: a budget for each person, with spent and remaining as you tick presents off","Day plan: take a job out of its block and back to not planned"]],
  ["2.4.0","12 Dec 2026",["New Today tab: a day planner with Morning and Afternoon blocks","Put any job in the morning or afternoon block from the job, or straight from Today"]],
  ["2.3.0","12 Dec 2026",["New Lists tab: shared checklists you can reuse, like packing lists or rooms to declutter","Untick everything to use a list again"]],
@@ -2463,6 +2480,8 @@ document.addEventListener("click",e=>{
     case"dayNav":S.dayView=addDays(S.dayView||S.today,+b.dataset.v);if(S.dayView<S.today)S.dayView=S.today;render(true);break;
     case"dayNow":S.dayView=S.today;render(true);break;
     case"dayPut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();toast(`${D.tasks[tid].name}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
+    case"tdDayPut":case"tdDayMove":{const x=D.todos[b.dataset.id];if(!x)break;put("todos",{...x,planDay:S.dayView||S.today,block:b.dataset.v});refresh();if(a==="tdDayPut")toast(`${x.text}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
+    case"tdDayOut":{const x=D.todos[b.dataset.id];if(!x)break;put("todos",{...x,planDay:"",block:""});refresh();toast(`${x.text}: back to not planned`);break}
     case"dayOut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:null,block:null});refresh();toast(`${D.tasks[tid].name}: back to not planned`);break}
     case"dayMove":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();break}
     case"planDay":{const p=planOf(S.week,tid),d=+b.dataset.v;setPlan(S.week,tid,{day:p&&p.day===d?null:d});refresh();break}
