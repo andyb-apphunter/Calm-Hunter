@@ -608,7 +608,7 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const localToday=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const $=id=>document.getElementById(id);
-const VERSION="0.15.0";window.CALM_VERSION=VERSION,BETA=false;
+const VERSION="0.16.0";window.CALM_VERSION=VERSION,BETA=false;
 const S={tab:"Home",today:localToday(),day:localToday(),habits:{},logs:{},settings:{theme:"lavender",lastBackup:null,backupSnooze:null},feedback:[],uid:null,email:"",authKnown:false,signErr:"",loaded:false,slow:false,blocked:"",
   editing:null,logging:null,full:false,statHabit:"",commentHabit:"",search:"",limit:60,dirty:false,downloads:null,bar:{}};
 
@@ -688,12 +688,13 @@ function todoWatch(){const h=window.HUNTER;if(!h||!h.user||h.access!=="invited"|
   TODO.stop=h.store("me").watch("todo",d=>{TODO.items=(d&&d.items)||[];if(S.tab==="Todo"||S.tab==="Home")render()});}
 setInterval(todoWatch,1500);
 function todoSave(){const h=window.HUNTER;if(h&&h.user)h.store("me").set("todo",{items:TODO.items,updated:Date.now()}).catch(e=>console.warn("todo",e));render(true)}
-function viewTodo(){const open=TODO.items.filter(x=>!x.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=TODO.items.filter(x=>x.done);
+function viewTodo(){const open=TODO.items.filter(x=>!x.done).sort((a,b)=>((a.prio||9999)-(b.prio||9999))||(a.due||'9999').localeCompare(b.due||'9999')),done=TODO.items.filter(x=>x.done);
   const row=x=>`<div class="card row" style="gap:10px;align-items:center;padding:12px 14px"><button class="btn ghost" data-act="todoTick" data-v="${x.id}" aria-label="${x.done?"Mark not done":"Mark done"}" style="min-width:44px;font-size:20px">${x.done?"☑":"☐"}</button>
-    <span style="flex:1;${x.done?"text-decoration:line-through;opacity:.6":""}">${esc(x.t)}${x.due||x.label?`<span class="muted small" style="display:block">${x.due?new Date(x.due+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):""}${x.due&&x.label?" · ":""}${esc(x.label||"")}</span>`:""}</span><button class="btn ghost" data-act="todoDel" data-v="${x.id}" aria-label="Delete">✕</button></div>`;
+    <span style="flex:1;${x.done?"text-decoration:line-through;opacity:.6":""}">${!x.done&&x.prio?`<b style="color:#8B5CF6">#${x.prio}</b> `:""}${esc(x.t)}${x.due||x.label?`<span class="muted small" style="display:block">${x.due?new Date(x.due+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):""}${x.due&&x.label?" · ":""}${esc(x.label||"")}</span>`:""}</span><button class="btn ghost" data-act="todoDel" data-v="${x.id}" aria-label="Delete">✕</button></div>`;
   return `<div class="head"><h1>My to-do</h1></div><p class="muted small">Only you can see this list. Caitlin doesn't. On Sunday, copy the <b>Calm Hunter import</b> block from your inbox digest and paste it here. New items are added, ones you already have are skipped, and finished ones tick off.</p>
    <div class="card"><textarea id="todoIn" rows="3" placeholder="Type a to-do, or paste the inbox import block" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit"></textarea>
    <button class="btn pink" data-act="todoAdd" style="margin-top:8px;width:100%">Add or import</button></div>
+   ${open.length>1?'<button class="btn ghost" data-act="todoPrio" style="width:100%;margin:4px 0 8px">⇅ Prioritise</button>':''}
    ${open.length?open.map(row).join(""):'<p class="muted">Nothing to do. Nice.</p>'}
    ${done.length?`<div class="row" style="justify-content:space-between;margin-top:16px"><b class="muted">Done (${done.length})</b><button class="btn ghost" data-act="todoClear">Clear done</button></div>${done.slice(0,30).map(row).join("")}`:""}`;}
 /* ---------- home screen: one button per part of Calm ---------- */
@@ -1097,6 +1098,7 @@ const A={
       const plain=line.replace(/^\s*[-*•\d.)]+\s*/,"").trim();if(plain){fresh.push({id:"t"+(now+fresh.length).toString(36),t:plain.slice(0,300),done:false,at:now});added++}}
     if(!added&&!ticked&&!same)return;TODO.items=fresh.concat(TODO.items);todoSave();
     toast(`${added} added${ticked?`, ${ticked} ticked off`:""}${same?`, ${same} already there`:""}`)},
+  todoPrio(){const open=TODO.items.filter(x=>!x.done).sort((a,b)=>((a.prio||9999)-(b.prio||9999))||(a.due||'9999').localeCompare(b.due||'9999'));window.PRIO.open({title:'Prioritise my to-do',items:open.map(x=>({id:x.id,label:x.t,sub:x.due?'Due '+x.due:(x.label||''),prio:x.prio})),onSave:ids=>{ids.forEach((id,i)=>{const x=TODO.items.find(y=>y.id===id);if(x)x.prio=i+1});todoSave()}})},
   todoTick(el){const x=TODO.items.find(y=>y.id===el.dataset.v);if(x){x.done=!x.done;x.doneAt=x.done?Date.now():null;todoSave()}},
   todoDel(el){TODO.items=TODO.items.filter(y=>y.id!==el.dataset.v);todoSave()},
   todoClear(){TODO.items=TODO.items.filter(y=>!y.done);todoSave()},
@@ -1993,7 +1995,7 @@ function viewDay(){
   const tdN=openTodos().filter(x=>x.planDay===d&&x.block).length;
   h+=`<div class="muted small">${total?`${doneToday.length} of ${plural(total,"job")} done${tdN?` · ${plural(tdN,"to-do")} planned`:""}`:tdN?`${plural(tdN,"to-do")} planned`:"Nothing planned yet. Put jobs and to-dos into a block below."}</div>`;
   const tdAll=openTodos(),tdPlan=tdAll.filter(x=>x.planDay===d&&x.block),tdLoose=tdAll.filter(x=>!x.planDay||x.planDay<S.today||!x.block);
-  const block=(key,label,icon)=>{const items=mine.filter(it=>(it.p.block||null)===key),tds=tdPlan.filter(x=>x.block===key),n=items.length+tds.length;
+  const block=(key,label,icon)=>{const items=mine.filter(it=>(it.p.block||null)===key).sort((x,y)=>prOf(x)-prOf(y)),tds=tdPlan.filter(x=>x.block===key),n=items.length+tds.length;
     return`<div class="label section"><span>${icon} ${label}</span><span>${n?plural(n,"item"):""}</span></div>`+
       (n?items.map(it=>rowDay(it,isToday,key)).join("")+tds.map(x=>rowTodoDay(x,isToday,key)).join(""):`<div class="card empty muted small">Nothing in this block.</div>`);};
   h+=block("am","Morning","☀️")+block("pm","Afternoon","🌇");
@@ -2002,7 +2004,7 @@ function viewDay(){
   if(tdLoose.length)h+=`<div class="label section"><span>📝 To-dos, not planned</span><span>${tdLoose.length}</span></div>
    <div class="muted small">Tap ☀️ or 🌇 to put a to-do into ${isToday?"today":"this day"}.</div>`+tdLoose.map(x=>rowTodoLoose(x)).join("");
   if(loose.length)h+=`<div class="label section"><span>Due this week, not planned</span><span>${loose.length}</span></div>
-   <div class="muted small">Tap ☀️ or 🌇 to put a job into ${isToday?"today":"this day"}.</div>`+loose.sort((a,b)=>(a.r.due||"9999").localeCompare(b.r.due||"9999")).map(it=>rowLoose(it,d)).join("");
+   <div class="muted small">Tap ☀️ or 🌇 to put a job into ${isToday?"today":"this day"}.</div>`+loose.sort((a,b)=>prOf(a)-prOf(b)||(a.r.due||"9999").localeCompare(b.r.due||"9999")).map(it=>rowLoose(it,d)).join("");
   if(doneToday.length)h+=`<div class="label section"><span>Done</span><span>${doneToday.length}</span></div>`+doneToday.map(rowDone).join("");
   return h;
 }
@@ -2058,8 +2060,9 @@ const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const TABS_ALL=["Today","Week","To-do","Lists","Christmas","Tasks","History","Settings","About"];
 const showXmas=()=>{const m=+S.today.slice(5,7);return m>=10||xmasItems().some(i=>!i.bought)};
 const TABS_NOW=()=>TABS_ALL.filter(t=>t!=="Christmas"||showXmas());
-const VERSION="2.6.0";
+const VERSION="2.7.0";
 const CHANGES=[
+ ["2.7.0","14 Dec 2026",["Prioritise this week's jobs and the to-do list: tap in order or drag to reorder"]],
  ["2.6.0","13 Dec 2026",["Day plan: to-dos can go into the morning or afternoon block too"]],
  ["2.5.0","13 Dec 2026",["Christmas: a budget for each person, with spent and remaining as you tick presents off","Day plan: take a job out of its block and back to not planned"]],
  ["2.4.0","12 Dec 2026",["New Today tab: a day planner with Morning and Afternoon blocks","Put any job in the morning or afternoon block from the job, or straight from Today"]],
@@ -2090,11 +2093,13 @@ function statusPill(){
 }
 function pill(){const el=$("pill");if(el)el.outerHTML=statusPill()}
 
+const prOf=it=>(it.p&&it.p.prio)||9999;
 function viewWeek(){
   const W=S.week,sun=addDays(W,6),thisMon=monday(S.today),past=W<thisMon,isThis=W===thisMon;
   const title=isThis?"This week":W===addDays(thisMon,7)?"Next week":W===addDays(thisMon,-7)?"Last week":`Week of ${dm(W)}`;
   const{due,done}=weekItems(W);
   let h=`<div class="head"><h1>${title}</h1>${statusPill()}</div>
+  ${!past&&due.length>1?`<button class="btn blue slim" data-hact="prioWeek" style="margin:0 0 8px">⇅ Prioritise this week</button>`:""}
   <div class="weekbar"><button class="btn ghost icon" data-hact="wk" data-v="-7" aria-label="Previous week">‹</button>
    <span class="range">${short(W)} – ${short(sun)}</span>
    <button class="btn ghost icon" data-hact="wk" data-v="7" aria-label="Next week">›</button>
@@ -2114,7 +2119,7 @@ function viewWeek(){
   const groups=[[],[],[],[],[],[],[],[]];
   for(const it of due){const d=it.p&&it.p.day!=null?it.p.day:7;groups[d].push(it)}
   const bo=it=>({am:0,pm:1})[it.p&&it.p.block]??2;
-  const sortDue=(a,b)=>bo(a)-bo(b)||(a.r.due||"9999").localeCompare(b.r.due||"9999")||a.t.name.localeCompare(b.t.name);
+  const sortDue=(a,b)=>bo(a)-bo(b)||prOf(a)-prOf(b)||(a.r.due||"9999").localeCompare(b.r.due||"9999")||a.t.name.localeCompare(b.t.name);
   for(let d=0;d<8;d++){
     if(!groups[d].length)continue;
     groups[d].sort(sortDue);
@@ -2129,7 +2134,7 @@ function rowDue(it,canTick){
   const{t,p,extra}=it,c=catOf(t.cat)[2],last=lastDone(t.id),[st,cls]=statusOf(t);
   const bits=[extra?`<span class="due">Added to this week</span>`:`<span class="${cls}">${st}</span>`];
   if(last)bits.push(`last done ${dm(last)}`);
-  const chips=(p&&p.day!=null?`<span class="chip day">${DAY[p.day]}${p.block?` · ${BLOCKS[p.block]}`:""}</span>`:"")+peopleChips(p&&p.people);
+  const chips=(p&&p.prio?`<span class="chip">#${p.prio}</span>`:"")+(p&&p.day!=null?`<span class="chip day">${DAY[p.day]}${p.block?` · ${BLOCKS[p.block]}`:""}</span>`:"")+peopleChips(p&&p.people);
   return`<div class="card c${c}"><div class="row">
    ${canTick?`<button class="tick" data-hact="tick" data-t="${t.id}" aria-pressed="false" aria-label="Mark ${esc(t.name)} done today">${TICK}</button>`:`<span class="dot" aria-hidden="true"></span>`}
    <button class="grow rowbtn" data-hact="open" data-t="${t.id}"><div class="name">${esc(t.name)}</div><div class="muted small">${bits.join(" · ")}</div>${chips?`<div class="chips">${chips}</div>`:""}</button>
@@ -2219,7 +2224,7 @@ function viewGate(){
   }
 }
 const todos=()=>Object.values(D.todos).filter(x=>!x.del);
-const openTodos=()=>todos().filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.created||0)-(b.created||0));
+const openTodos=()=>todos().filter(x=>!x.done).sort((a,b)=>((a.prio||9999)-(b.prio||9999))||(a.due||"9999").localeCompare(b.due||"9999")||(a.created||0)-(b.created||0));
 function todoFrom(){try{return localStorage.getItem("dh.todoFrom")||""}catch(e){return""}}
 
 /* ===================== Lists (reusable shared checklists) ===================== */
@@ -2300,7 +2305,7 @@ function viewTodo(){
   const open=openTodos(),cut=addDays(S.today,-30);
   const done=todos().filter(x=>x.done&&x.done>=cut).sort((a,b)=>b.done.localeCompare(a.done)||(b.u||0)-(a.u||0));
   const ps=people(),from=todoFrom();
-  let h=`<div class="head"><h1>To-do</h1>${statusPill()}</div>
+  let h=`<div class="head"><h1>To-do</h1>${statusPill()}</div>${open.length>1?`<button class="btn blue slim" data-hact="prioTodo" style="margin:0 0 8px">⇅ Prioritise</button>`:""}
   <div class="muted small">One-off jobs around the house. Add anything that needs doing, and tick it off when it's done.</div>
   <div class="card stack">
    <div class="row"><input class="grow" type="text" id="tdText" maxlength="200" placeholder="e.g. Fix the gate latch" aria-label="New to-do"><button class="btn pink" data-hact="tdAdd">Add</button></div>
@@ -2319,7 +2324,7 @@ function rowTodo(x){
   if(!x.done&&x.created)bits.push(`added ${dm(localISO(x.created))}`);
   return`<div class="card c${c}${x.done?" faded":""}"><div class="todo">
    <button class="tick" data-hact="tdTick" data-id="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done?"Untick":"Tick off"} ${esc(x.text)}">${TICK}</button>
-   <button class="grow rowbtn" data-hact="tdOpen" data-id="${x.id}"><div class="name">${esc(x.text)}</div>${bits.length?`<div class="muted small">${bits.join(" · ")}</div>`:""}${x.notes?`<div class="muted small" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.notes)}</div>`:""}</button>
+   <button class="grow rowbtn" data-hact="tdOpen" data-id="${x.id}"><div class="name">${!x.done&&x.prio?`<span class="chip">#${x.prio}</span> `:""}${esc(x.text)}</div>${bits.length?`<div class="muted small">${bits.join(" · ")}</div>`:""}${x.notes?`<div class="muted small" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.notes)}</div>`:""}</button>
   </div></div>`;
 }
 function sheetTodo(id){
@@ -2480,6 +2485,11 @@ document.addEventListener("click",e=>{
     case"dayNav":S.dayView=addDays(S.dayView||S.today,+b.dataset.v);if(S.dayView<S.today)S.dayView=S.today;render(true);break;
     case"dayNow":S.dayView=S.today;render(true);break;
     case"dayPut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:dayIdx(d),block:b.dataset.v});refresh();toast(`${D.tasks[tid].name}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
+    case"prioWeek":{const W=S.week,{due}=weekItems(W);const its=due.slice().sort((x,y)=>prOf(x)-prOf(y)||(x.r.due||"9999").localeCompare(y.r.due||"9999"));
+      window.PRIO.open({title:"Prioritise this week's jobs",items:its.map(it=>({id:it.t.id,label:it.t.name,sub:it.p&&it.p.day!=null?DAY[it.p.day]+(it.p.block?" · "+BLOCKS[it.p.block]:""):"Not planned yet",prio:it.p&&it.p.prio})),
+        onSave:ids=>{ids.forEach((tid,i)=>setPlan(W,tid,{prio:i+1}));refresh();toast("Priorities saved")}});break}
+    case"prioTodo":{const its=openTodos();window.PRIO.open({title:"Prioritise to-dos",items:its.map(x=>({id:x.id,label:x.text,sub:x.due?"Due "+short(x.due):"",prio:x.prio})),
+        onSave:ids=>{ids.forEach((id,i)=>{const x=D.todos[id];if(x)put("todos",{...x,prio:i+1})});refresh();toast("Priorities saved")}});break}
     case"tdDayPut":case"tdDayMove":{const x=D.todos[b.dataset.id];if(!x)break;put("todos",{...x,planDay:S.dayView||S.today,block:b.dataset.v});refresh();if(a==="tdDayPut")toast(`${x.text}: ${BLOCKS[b.dataset.v].toLowerCase()}`);break}
     case"tdDayOut":{const x=D.todos[b.dataset.id];if(!x)break;put("todos",{...x,planDay:"",block:""});refresh();toast(`${x.text}: back to not planned`);break}
     case"dayOut":{const d=S.dayView||S.today;setPlan(monday(d),tid,{day:null,block:null});refresh();toast(`${D.tasks[tid].name}: back to not planned`);break}
@@ -2673,6 +2683,54 @@ window.HS={
 
 })();
 
+</script>
+<style>
+#prio{position:fixed;inset:0;z-index:300;background:var(--bg,#F6F3FB);color:var(--text,#4B4459);display:flex;flex-direction:column;font:inherit}
+#prio[hidden]{display:none}
+#prio .ph{padding:16px 16px 8px;border-bottom:1px solid var(--line,#E6DFF2)}
+#prio .ph h2{margin:0 0 4px;font-size:22px}
+#prio .ph p{margin:0;font-size:14px;color:var(--muted,#716A82)}
+#prio .pl{flex:1;overflow:auto;padding:10px 12px;list-style:none;margin:0}
+#prio .pi{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border:2px solid var(--line,#E6DFF2);border-radius:16px;padding:8px 8px 8px 10px;margin-bottom:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+#prio .pi.set{border-color:#8B5CF6}
+#prio .pi.drag{opacity:.85;box-shadow:0 10px 24px rgba(0,0,0,.2);border-color:#8B5CF6}
+#prio .pn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line,#E6DFF2);color:var(--muted,#716A82)}
+#prio .pi.set .pn{background:#8B5CF6;color:#fff}
+#prio .pt{flex:1;min-width:0}#prio .pt b{display:block;font-weight:700;overflow-wrap:anywhere}#prio .pt span{font-size:13px;color:var(--muted,#716A82)}
+#prio .pa{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line,#E6DFF2);background:transparent;color:inherit;font-size:16px;cursor:pointer}
+#prio .pa:disabled{opacity:.3}
+#prio .hd2{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--muted,#716A82);touch-action:none;cursor:grab}
+#prio .pf{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#E6DFF2);background:var(--card,#fff)}
+#prio .pf button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line,#E6DFF2);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#prio .pf .go{background:#8B5CF6;border-color:#8B5CF6;color:#fff}
+</style>
+<div id="prio" hidden role="dialog" aria-modal="true" aria-labelledby="prioT"><div class="ph"><h2 id="prioT">Prioritise</h2><p>Tap your top priority first, then the next, and so on. Or drag ≡ to slide one up or down.</p></div><ul class="pl" id="prioL"></ul>
+<div class="pf"><button id="prioCancel">Cancel</button><button id="prioReset">Start again</button><button class="go" id="prioSave">Save order</button></div></div>
+<script>
+/* One prioritise screen for house jobs, shared to-dos and My to-do */
+window.PRIO=(()=>{const el=document.getElementById("prio"),L=document.getElementById("prioL");let items=[],order=[],orig=[],tapped=0,onSave=null;
+  const e2=t=>String(t).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+  function draw(){const by=Object.fromEntries(items.map(x=>[x.id,x]));
+    L.innerHTML=order.map((id,i)=>{const x=by[id];return`<li class="pi ${i<tapped?"set":""}" data-id="${e2(id)}"><span class="pn">${i<tapped?i+1:"–"}</span><span class="pt"><b>${e2(x.label)}</b>${x.sub?`<span>${e2(x.sub)}</span>`:""}</span>
+      <button class="pa" data-mv="-1" aria-label="Move ${e2(x.label)} up" ${i===0?"disabled":""}>↑</button><button class="pa" data-mv="1" aria-label="Move ${e2(x.label)} down" ${i===order.length-1?"disabled":""}>↓</button><span class="hd2" aria-hidden="true">≡</span></li>`}).join("")}
+  function open(o){items=o.items;orig=items.map(x=>x.id);order=orig.slice();tapped=o.items.filter(x=>x.prio).length;onSave=o.onSave;document.getElementById("prioT").textContent=o.title||"Prioritise";draw();el.hidden=false;document.body.style.overflow="hidden"}
+  function close(){el.hidden=true;document.body.style.overflow=""}
+  L.addEventListener("click",e=>{const li=e.target.closest(".pi");if(!li)return;const i=order.indexOf(li.dataset.id),mv=e.target.closest("[data-mv]");
+    if(mv){const j=i+(+mv.dataset.mv);if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];tapped=Math.max(tapped,i+1,j+1);draw();return}
+    if(e.target.closest(".hd2"))return;
+    if(i>=tapped){order.splice(i,1);order.splice(tapped,0,li.dataset.id);tapped++;draw();if(navigator.vibrate)navigator.vibrate(15)}});
+  let drag=null;
+  L.addEventListener("pointerdown",e=>{const h=e.target.closest(".hd2");if(!h)return;const li=h.closest(".pi");e.preventDefault();h.setPointerCapture(e.pointerId);drag={li,h};li.classList.add("drag")});
+  L.addEventListener("pointermove",e=>{if(!drag)return;const sibs=[...L.children].filter(x=>x!==drag.li);let before=null;
+    for(const s of sibs){const r=s.getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=s;break}}
+    if(before!==drag.li.nextSibling)L.insertBefore(drag.li,before);
+    const r=L.getBoundingClientRect();if(e.clientY<r.top+40)L.scrollTop-=8;else if(e.clientY>r.bottom-40)L.scrollTop+=8});
+  const end=()=>{if(!drag)return;drag.li.classList.remove("drag");order=[...L.children].map(x=>x.dataset.id);tapped=Math.max(tapped,order.indexOf(drag.li.dataset.id)+1);drag=null;draw()};
+  L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end);
+  document.getElementById("prioCancel").onclick=close;
+  document.getElementById("prioReset").onclick=()=>{order=orig.slice();tapped=0;draw()};
+  document.getElementById("prioSave").onclick=()=>{const f=onSave;close();if(f)f(order.slice())};
+  return{open}})();
 </script>
 </body>
 </html>
